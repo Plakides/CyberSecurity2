@@ -1,1 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIPHER AGENCY — Cyber Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1525;
+    --bg3: #141c2e;
+    --panel: #1a2438;
+    --panel2: #1f2b40;
+    --border: #243044;
+    --accent: #00d4ff;
+    --accent2: #7b61ff;
+    --green: #00ff88;
+    --red: #ff4060;
+    --yellow: #ffd60a;
+    --orange: #ff8c00;
+    --text: #e8edf5;
+    --text2: #8a9bb5;
+    --text3: #556070;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Rajdhani', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; }
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; animation: screenFade 0.35s ease; }
+  @keyframes screenFade { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: translateY(0);} }
 
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── TOPBAR ── */
+  #topbar {
+    display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,14,26,0.95); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 24px; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 12px;
+  }
+  #topbar.visible { display: flex; }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .topbar-logo { color: var(--accent); font-weight: 700; letter-spacing: 3px; }
+  .topbar-agent { color: var(--text2); }
+  .topbar-score { color: var(--green); font-weight: 600; }
+  .topbar-right { display: flex; gap: 8px; }
+  .topbar-btn {
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text2); padding: 4px 12px; border-radius: 4px;
+    cursor: pointer; font-family: var(--mono); font-size: 11px;
+    transition: all 0.2s;
+  }
+  .topbar-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── BOOT SCREEN ── */
+  #screen-boot {
+    background: var(--bg); justify-content: center; align-items: center;
+  }
+  .boot-terminal {
+    width: 600px; max-width: 90vw;
+    font-family: var(--mono); font-size: 14px; color: var(--green);
+  }
+  .boot-line { margin-bottom: 6px; opacity: 0; }
+  .boot-line.show { opacity: 1; }
+  .boot-cursor { display: inline-block; width: 8px; height: 16px; background: var(--green); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .boot-title {
+    font-size: clamp(28px, 5vw, 52px); font-weight: 700; letter-spacing: 8px;
+    color: var(--accent); text-align: center; margin: 24px 0;
+    text-shadow: 0 0 30px rgba(0,212,255,0.5);
+    opacity: 0; transition: opacity 1s;
+  }
+  .boot-title.show { opacity: 1; }
+  .boot-sub { text-align: center; color: var(--text2); font-size: 13px; letter-spacing: 2px; margin-bottom: 32px; opacity: 0; transition: opacity 1s; }
+  .boot-sub.show { opacity: 1; }
+
+  /* ── LANDING SCREEN ── */
+  #screen-landing {
+    background: var(--bg); justify-content: center; align-items: center;
+    padding-top: 0;
+  }
+  .landing-container {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 48px; max-width: 900px; width: 90%; align-items: center;
+  }
+  .landing-left {}
+  .landing-logo { font-family: var(--mono); color: var(--accent); font-size: 11px; letter-spacing: 4px; margin-bottom: 16px; }
+  .landing-title { font-family: var(--sans); font-size: clamp(36px,5vw,64px); font-weight: 700; line-height: 1; margin-bottom: 16px; }
+  .landing-title span { color: var(--accent); }
+  .landing-desc { color: var(--text2); font-size: 15px; line-height: 1.6; margin-bottom: 32px; font-family: var(--mono); font-size: 13px; }
+  .landing-zones { display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px; }
+  .landing-zone-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2); }
+  .zone-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .landing-right {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 32px;
+  }
+  .landing-form-title { font-family: var(--mono); color: var(--accent); font-size: 12px; letter-spacing: 2px; margin-bottom: 24px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { font-family: var(--mono); font-size: 11px; color: var(--text2); letter-spacing: 1px; display: block; margin-bottom: 8px; }
+  .form-input {
+    width: 100%; background: var(--bg2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--mono); font-size: 14px;
+    padding: 12px 16px; border-radius: 6px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-select {
+    width: 100%; background: var(--bg2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--mono); font-size: 13px;
+    padding: 12px 16px; border-radius: 6px; outline: none; cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%; background: var(--accent); color: var(--bg); font-family: var(--sans);
+    font-weight: 700; font-size: 16px; letter-spacing: 2px; padding: 14px;
+    border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-primary:hover { background: #33ddff; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,212,255,0.3); }
+  .btn-secondary {
+    background: transparent; border: 1px solid var(--border); color: var(--text2);
+    font-family: var(--sans); font-weight: 600; font-size: 14px; letter-spacing: 1px;
+    padding: 10px 20px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger {
+    background: var(--red); color: white; font-family: var(--sans);
+    font-weight: 700; font-size: 14px; letter-spacing: 1px; padding: 10px 24px;
+    border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-success {
+    background: var(--green); color: var(--bg); font-family: var(--sans);
+    font-weight: 700; font-size: 14px; letter-spacing: 1px; padding: 10px 24px;
+    border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  @media(max-width:700px){
+    .landing-container{grid-template-columns:1fr;}
+    .landing-left{display:none;}
+  }
+
+  /* ── HUB / MAP ── */
+  #screen-hub { background: var(--bg); padding-top: 60px; align-items: flex-start; }
+  .hub-inner { width: 100%; max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  .hub-header { margin-bottom: 32px; }
+  .hub-rank { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 3px; margin-bottom: 8px; }
+  .hub-title { font-size: 28px; font-weight: 700; }
+  .hub-subtitle { color: var(--text2); font-size: 14px; margin-top: 4px; font-family: var(--mono); }
+  .zone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .zone-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 24px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .zone-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+  .zone-card.locked { opacity: 0.5; cursor: not-allowed; }
+  .zone-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .zone-card.z1::before { background: var(--accent); }
+  .zone-card.z2::before { background: var(--green); }
+  .zone-card.z3::before { background: var(--accent2); }
+  .zone-card.z4::before { background: var(--red); }
+  .zone-card.z5::before { background: var(--yellow); }
+  .zone-num { font-family: var(--mono); font-size: 11px; color: var(--text3); letter-spacing: 2px; margin-bottom: 8px; }
+  .zone-name { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .zone-desc { font-size: 13px; color: var(--text2); line-height: 1.5; margin-bottom: 16px; font-family: var(--mono); }
+  .zone-meta { display: flex; align-items: center; justify-content: space-between; }
+  .zone-stars { color: var(--yellow); font-size: 16px; letter-spacing: 2px; }
+  .zone-status { font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 12px; }
+  .zone-status.done { background: rgba(0,255,136,0.1); color: var(--green); }
+  .zone-status.open { background: rgba(0,212,255,0.1); color: var(--accent); }
+  .zone-status.locked { background: rgba(255,64,96,0.1); color: var(--red); }
+  .boss-card {
+    background: linear-gradient(135deg, #1a0a2e, #0a1a2e);
+    border: 1px solid var(--accent2); border-radius: 10px; padding: 24px;
+    cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+    grid-column: 1 / -1;
+  }
+  .boss-card:hover:not(.locked) { border-color: var(--accent); box-shadow: 0 8px 40px rgba(123,97,255,0.2); }
+  .boss-card.locked { opacity: 0.4; cursor: not-allowed; }
+  .boss-card-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .boss-title { font-size: 22px; font-weight: 700; color: var(--accent2); }
+  .boss-sub { color: var(--text2); font-size: 13px; font-family: var(--mono); margin-top: 4px; }
+  .boss-lock-msg { font-family: var(--mono); font-size: 12px; color: var(--text3); margin-top: 8px; }
+
+  /* ── ZONE BRIEFING ── */
+  #screen-briefing { background: var(--bg); justify-content: center; align-items: center; padding-top: 60px; }
+  .briefing-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    max-width: 700px; width: 90%; padding: 40px;
+  }
+  .briefing-tag { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 3px; margin-bottom: 16px; }
+  .briefing-title { font-size: 28px; font-weight: 700; margin-bottom: 16px; }
+  .briefing-narrative { font-family: var(--mono); font-size: 13px; color: var(--text2); line-height: 1.8; margin-bottom: 32px; border-left: 3px solid var(--accent); padding-left: 16px; }
+  .diff-title { font-family: var(--mono); font-size: 12px; color: var(--text2); letter-spacing: 2px; margin-bottom: 12px; }
+  .diff-buttons { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+  .diff-btn {
+    flex: 1; min-width: 120px; background: var(--bg2); border: 2px solid var(--border);
+    color: var(--text2); font-family: var(--sans); font-weight: 600; font-size: 14px;
+    padding: 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .diff-btn.selected { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.08); }
+  .diff-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .diff-btn small { display: block; font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 3px; font-weight: 400; }
+  .briefing-actions { display: flex; gap: 12px; }
+
+  /* ── GAME SCREEN ── */
+  #screen-game { background: var(--bg); padding-top: 60px; }
+  .game-inner { max-width: 900px; margin: 0 auto; padding: 24px; }
+  .game-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .game-zone-tag { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 2px; white-space: nowrap; }
+  .progress-bar-wrap { flex: 1; background: var(--panel); height: 6px; border-radius: 3px; }
+  .progress-bar-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.4s; }
+  .game-score-display { font-family: var(--mono); font-size: 13px; color: var(--green); white-space: nowrap; }
+  .game-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 32px;
+    margin-bottom: 16px;
+  }
+  .game-type-badge {
+    display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+    padding: 3px 10px; border-radius: 12px; margin-bottom: 16px;
+    background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2);
+  }
+  .game-question { font-size: 18px; font-weight: 600; line-height: 1.5; margin-bottom: 8px; }
+  .game-sub { font-family: var(--mono); font-size: 12px; color: var(--text2); margin-bottom: 24px; }
+  .mc-options { display: flex; flex-direction: column; gap: 10px; }
+  .mc-option {
+    background: var(--bg2); border: 2px solid var(--border); border-radius: 8px;
+    padding: 14px 18px; cursor: pointer; transition: all 0.2s;
+    font-size: 15px; font-weight: 500; display: flex; align-items: flex-start; gap: 12px;
+  }
+  .mc-option:hover:not(.disabled) { border-color: var(--accent); background: rgba(0,212,255,0.05); }
+  .mc-option.correct { border-color: var(--green); background: rgba(0,255,136,0.1); color: var(--green); }
+  .mc-option.wrong { border-color: var(--red); background: rgba(255,64,96,0.1); color: var(--red); }
+  .mc-option.disabled { cursor: not-allowed; }
+  .mc-letter {
+    font-family: var(--mono); font-size: 12px; color: var(--text3); min-width: 20px;
+    padding-top: 1px;
+  }
+  .feedback-box {
+    border-radius: 8px; padding: 16px 20px; margin-top: 16px; display: none;
+    font-family: var(--mono); font-size: 13px; line-height: 1.7;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.3); color: var(--green); }
+  .feedback-box.wrong { background: rgba(255,64,96,0.08); border: 1px solid rgba(255,64,96,0.3); color: #ff8090; }
+  .feedback-box .feedback-title { font-weight: 700; margin-bottom: 6px; }
+  .game-nav { display: flex; gap: 12px; margin-top: 16px; justify-content: flex-end; }
+  /* typing game */
+  .typing-wrap { position: relative; }
+  .typing-input {
+    width: 100%; background: var(--bg2); border: 2px solid var(--border);
+    color: var(--text); font-family: var(--mono); font-size: 15px;
+    padding: 14px 18px; border-radius: 8px; outline: none; transition: border-color 0.2s;
+  }
+  .typing-input:focus { border-color: var(--accent); }
+  .typing-hint { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-top: 6px; }
+  .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .word-chip {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--text2);
+    font-family: var(--mono); font-size: 12px; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .word-chip:hover { border-color: var(--accent); color: var(--accent); }
+  /* drag and drop */
+  .dnd-container { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .dnd-items { display: flex; flex-direction: column; gap: 8px; }
+  .dnd-item {
+    background: var(--bg2); border: 2px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; font-size: 13px; cursor: grab; user-select: none;
+    transition: all 0.2s; font-family: var(--mono);
+  }
+  .dnd-item:hover { border-color: var(--accent); }
+  .dnd-item.dragging { opacity: 0.5; border-color: var(--accent2); }
+  .dnd-item.placed { opacity: 0.4; cursor: not-allowed; }
+  .dnd-zones { display: flex; flex-direction: column; gap: 8px; }
+  .dnd-zone {
+    background: var(--bg3); border: 2px dashed var(--border); border-radius: 8px;
+    padding: 12px 16px; min-height: 60px; transition: all 0.2s;
+  }
+  .dnd-zone.over { border-color: var(--accent); background: rgba(0,212,255,0.05); }
+  .dnd-zone-label { font-family: var(--mono); font-size: 11px; color: var(--text3); letter-spacing: 1px; margin-bottom: 8px; }
+  .dnd-zone-items { display: flex; flex-direction: column; gap: 4px; min-height: 24px; }
+  .dnd-placed {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
+    padding: 6px 10px; font-size: 12px; font-family: var(--mono); color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .dnd-placed:hover { border-color: var(--red); color: var(--red); }
+  .dnd-placed.correct { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.08); cursor: default; }
+  .dnd-placed.wrong { border-color: var(--red); color: var(--red); background: rgba(255,64,96,0.08); cursor: default; }
+  /* cipher */
+  .cipher-text {
+    font-family: var(--mono); font-size: 18px; letter-spacing: 3px;
+    color: var(--accent2); background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; text-align: center;
+  }
+  .cipher-slider { width: 100%; accent-color: var(--accent); margin: 8px 0; }
+  .cipher-preview { font-family: var(--mono); font-size: 14px; color: var(--text); margin-top: 8px; }
+  /* scenario */
+  .scenario-box {
+    background: var(--bg2); border-left: 4px solid var(--accent2); border-radius: 0 8px 8px 0;
+    padding: 20px; margin-bottom: 20px; font-family: var(--mono); font-size: 13px;
+    line-height: 1.8; color: var(--text2);
+  }
+  .scenario-box strong { color: var(--text); }
+  /* email phishing */
+  .email-container { background: var(--bg2); border-radius: 8px; overflow: hidden; margin-bottom: 16px; }
+  .email-header { background: var(--panel); padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .email-field { font-family: var(--mono); font-size: 12px; margin-bottom: 4px; color: var(--text2); }
+  .email-field span { color: var(--text); }
+  .email-field .suspicious { color: var(--yellow); cursor: pointer; text-decoration: underline dotted; }
+  .email-field .suspicious.flagged { color: var(--green); }
+  .email-body { padding: 20px; font-size: 14px; line-height: 1.8; }
+  .email-body .suspicious { color: var(--yellow); cursor: pointer; text-decoration: underline dotted; background: rgba(255,214,10,0.08); border-radius: 2px; padding: 0 2px; }
+  .email-body .suspicious.flagged { color: var(--green); background: rgba(0,255,136,0.08); }
+  .flag-counter { font-family: var(--mono); font-size: 13px; color: var(--text2); text-align: right; margin-bottom: 8px; }
+  /* timer */
+  .timer-bar-wrap { background: var(--bg2); height: 4px; border-radius: 2px; margin-bottom: 20px; }
+  .timer-bar-fill { height: 100%; border-radius: 2px; background: var(--green); transition: width 0.1s linear, background 0.5s; }
+  /* debrief */
+  #screen-debrief { background: var(--bg); justify-content: center; align-items: center; padding-top: 60px; }
+  .debrief-box { max-width: 700px; width: 90%; }
+  .debrief-badge { text-align: center; margin-bottom: 24px; }
+  .debrief-badge-icon { font-size: 64px; margin-bottom: 8px; }
+  .debrief-badge-name { font-family: var(--mono); color: var(--accent); font-size: 13px; letter-spacing: 3px; }
+  .debrief-stars { text-align: center; font-size: 40px; letter-spacing: 8px; color: var(--yellow); margin-bottom: 8px; }
+  .debrief-score { text-align: center; font-size: 48px; font-weight: 700; margin-bottom: 4px; }
+  .debrief-score span { color: var(--accent); }
+  .debrief-perc { text-align: center; color: var(--text2); font-family: var(--mono); font-size: 14px; margin-bottom: 32px; }
+  .debrief-narrative { font-family: var(--mono); font-size: 13px; color: var(--text2); line-height: 1.8; border-left: 3px solid var(--green); padding-left: 16px; margin-bottom: 32px; }
+  .debrief-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  /* results */
+  #screen-results { background: var(--bg); justify-content: center; align-items: center; padding-top: 60px; }
+  .results-box { max-width: 800px; width: 90%; }
+  .results-title { text-align: center; font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+  .results-rank { text-align: center; font-family: var(--mono); color: var(--accent2); font-size: 14px; letter-spacing: 3px; margin-bottom: 32px; }
+  .results-total { text-align: center; font-size: 64px; font-weight: 700; color: var(--accent); margin-bottom: 32px; }
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .result-zone-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .result-zone-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .result-zone-score { font-family: var(--mono); color: var(--accent); font-size: 18px; font-weight: 700; }
+  .result-zone-stars { color: var(--yellow); font-size: 14px; }
+  .badges-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+  .badge-item { text-align: center; }
+  .badge-emoji { font-size: 32px; }
+  .badge-label { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 4px; }
+
+  .zone-completion { margin-top: 10px; }
+  .zone-completion-label { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 1px; margin-bottom: 6px; }
+  .zone-completion-bar { height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+  .zone-completion-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; transition: width 0.35s ease; }
+  .justify-box {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; margin-top: 18px;
+  }
+  .justify-label { font-family: var(--mono); font-size: 11px; color: var(--text2); letter-spacing: 1px; display: block; margin-bottom: 8px; }
+  .justify-textarea {
+    width: 100%; min-height: 90px; resize: vertical; background: var(--bg3);
+    border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 12px 14px;
+    font-family: var(--mono); font-size: 13px; outline: none;
+  }
+  .justify-textarea:focus { border-color: var(--accent); }
+  .results-summary {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 28px;
+  }
+  .results-summary-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+  }
+  .results-summary-title { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 2px; margin-bottom: 10px; }
+  .results-summary-text { color: var(--text2); line-height: 1.6; font-size: 14px; }
+
+
+  .zone-shell { position: relative; }
+  .signature-panel {
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 18px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  }
+  .signature-title { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; margin-bottom: 6px; }
+  .signature-desc { color: var(--text2); font-size: 13px; line-height: 1.6; }
+  .signature-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .signature-tag {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 1px; padding: 4px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text2);
+  }
+  #screen-game.zone-theme-z1 .signature-panel { border-color: rgba(0,212,255,0.35); background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(255,255,255,0.02)); }
+  #screen-game.zone-theme-z1 .signature-title { color: var(--accent); }
+  #screen-game.zone-theme-z2 .signature-panel { border-color: rgba(0,255,136,0.28); background: linear-gradient(135deg, rgba(0,255,136,0.08), rgba(255,255,255,0.02)); }
+  #screen-game.zone-theme-z2 .signature-title { color: var(--green); }
+  #screen-game.zone-theme-z3 .signature-panel { border-color: rgba(123,97,255,0.35); background: linear-gradient(135deg, rgba(123,97,255,0.1), rgba(255,255,255,0.02)); }
+  #screen-game.zone-theme-z3 .signature-title { color: var(--accent2); }
+  #screen-game.zone-theme-z4 .signature-panel { border-color: rgba(255,64,96,0.35); background: linear-gradient(135deg, rgba(255,64,96,0.1), rgba(255,255,255,0.02)); }
+  #screen-game.zone-theme-z4 .signature-title { color: var(--red); }
+  #screen-game.zone-theme-z5 .signature-panel { border-color: rgba(255,214,10,0.35); background: linear-gradient(135deg, rgba(255,214,10,0.12), rgba(255,255,255,0.02)); }
+  #screen-game.zone-theme-z5 .signature-title { color: var(--yellow); }
+  .certificate-wrap { max-width: 860px; width: 92%; margin: 40px auto; }
+  .certificate-card {
+    background: radial-gradient(circle at top, rgba(123,97,255,0.12), rgba(255,255,255,0.02) 45%), var(--panel);
+    border: 1px solid rgba(123,97,255,0.35); border-radius: 18px; padding: 42px 36px; position: relative; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  }
+  .certificate-card::before, .certificate-card::after {
+    content: ''; position: absolute; width: 180px; height: 180px; border: 1px solid rgba(123,97,255,0.18); border-radius: 50%;
+  }
+  .certificate-card::before { top: -70px; left: -70px; }
+  .certificate-card::after { bottom: -90px; right: -90px; }
+  .cert-top { text-align: center; margin-bottom: 28px; }
+  .cert-kicker { font-family: var(--mono); color: var(--accent2); font-size: 12px; letter-spacing: 4px; margin-bottom: 10px; }
+  .cert-title { font-size: clamp(28px,4vw,48px); font-weight: 700; margin-bottom: 10px; }
+  .cert-sub { color: var(--text2); font-family: var(--mono); font-size: 13px; }
+  .cert-body { text-align: center; padding: 24px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .cert-award { font-family: var(--mono); color: var(--text2); font-size: 12px; letter-spacing: 2px; margin-bottom: 12px; }
+  .cert-name { font-size: clamp(32px,5vw,56px); font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+  .cert-rank { font-size: 22px; font-weight: 600; margin-bottom: 12px; color: var(--text); }
+  .cert-line { color: var(--text2); line-height: 1.8; font-size: 15px; max-width: 620px; margin: 0 auto 16px; }
+  .cert-score { font-family: var(--mono); color: var(--green); font-size: 16px; }
+  .cert-footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px; align-items: center; }
+  .cert-sign { font-family: var(--mono); color: var(--text2); font-size: 12px; }
+  .cert-seal { font-size: 56px; filter: drop-shadow(0 0 18px rgba(123,97,255,0.3)); }
+
+  /* boss specific */
+  .boss-stage-header { font-family: var(--mono); font-size: 11px; color: var(--accent2); letter-spacing: 3px; margin-bottom: 8px; }
+  .boss-progress { display: flex; gap: 6px; margin-bottom: 24px; }
+  .boss-pip { flex: 1; height: 6px; border-radius: 3px; background: var(--border); transition: background 0.4s; }
+  .boss-pip.done { background: var(--accent2); }
+  .boss-pip.active { background: var(--accent); }
+
+  /* ─── UTILS ─── */
+  .hidden { display: none !important; }
+  .text-accent { color: var(--accent); }
+  .text-green { color: var(--green); }
+  .text-red { color: var(--red); }
+  .text-yellow { color: var(--yellow); }
+  .text-muted { color: var(--text2); }
+  .mono { font-family: var(--mono); }
+  .mt8 { margin-top: 8px; } .mt16 { margin-top: 16px; } .mt24 { margin-top: 24px; }
+  .mb8 { margin-bottom: 8px; } .mb16 { margin-bottom: 16px; }
+  .flex { display: flex; } .gap8 { gap: 8px; } .gap12 { gap: 12px; }
+  .justify-end { justify-content: flex-end; }
+  .justify-between { justify-content: space-between; }
+  .items-center { align-items: center; }
+
+  @media(max-width:600px){
+    .dnd-container{grid-template-columns:1fr;}
+    .boss-card-inner{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ═══ -->
+<div id="topbar">
+  <div class="topbar-left">
+    <span class="topbar-logo">◈ CIPHER</span>
+    <span class="topbar-agent" id="tb-agent">AGENT: —</span>
+    <span class="topbar-score" id="tb-score">◆ 0 pts</span>
+  </div>
+  <div class="topbar-right">
+    <button class="topbar-btn" id="mute-btn" onclick="toggleMute()">🔊 Sound On</button>
+    <button class="topbar-btn" onclick="goHub()">◈ Mission Map</button>
+  </div>
+</div>
+
+<!-- ═══ BOOT SCREEN ═══ -->
+<div id="screen-boot" class="screen active">
+  <div class="boot-terminal">
+    <div class="boot-line" id="bl1">[ CIPHER AGENCY — SECURE CHANNEL ]</div>
+    <div class="boot-line" id="bl2">> Initialising threat assessment protocol...</div>
+    <div class="boot-line" id="bl3">> Loading mission database...</div>
+    <div class="boot-line" id="bl4">> PHANTOM activity detected across 5 sectors.</div>
+    <div class="boot-line" id="bl5">> Analyst recruitment: OPEN</div>
+    <div class="boot-title" id="boot-logo">CIPHER<br>AGENCY</div>
+    <div class="boot-sub" id="boot-sub">CYBER INTELLIGENCE & PROTECTION: HACKER ELIMINATION RESPONSE</div>
+    <div style="text-align:center;margin-top:24px;" id="boot-btn-wrap">
+      <button class="btn-primary" style="width:auto;padding:12px 40px;" onclick="showScreen('landing')">ACCEPT RECRUITMENT</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LANDING SCREEN ═══ -->
+<div id="screen-landing" class="screen">
+  <div class="landing-container">
+    <div class="landing-left">
+      <div class="landing-logo">◈ CIPHER AGENCY // ANALYST DIVISION</div>
+      <div class="landing-title">CYBER<br><span>CHALLENGE</span></div>
+      <div class="landing-desc">Five PHANTOM operations are active. Each targets a critical sector. Your mission: neutralise all threats using your knowledge of cybersecurity, law, and ethics.</div>
+      <div class="landing-zones">
+        <div class="landing-zone-item"><div class="zone-dot" style="background:var(--accent)"></div> Zone 1 — Legal Frameworks</div>
+        <div class="landing-zone-item"><div class="zone-dot" style="background:var(--green)"></div> Zone 2 — Hacker Types & Terminology</div>
+        <div class="landing-zone-item"><div class="zone-dot" style="background:var(--accent2)"></div> Zone 3 — Encryption</div>
+        <div class="landing-zone-item"><div class="zone-dot" style="background:var(--red)"></div> Zone 4 — Cyber Attacks</div>
+        <div class="landing-zone-item"><div class="zone-dot" style="background:var(--yellow)"></div> Zone 5 — Ethics & Environment</div>
+      </div>
+    </div>
+    <div class="landing-right">
+      <div class="landing-form-title">// ANALYST REGISTRATION</div>
+      <div class="form-group">
+        <label class="form-label">CALLSIGN (your name)</label>
+        <input type="text" class="form-input" id="callsign-input" placeholder="Enter your name..." maxlength="20">
+      </div>
+      <div class="form-group">
+        <label class="form-label">DEFAULT CLEARANCE LEVEL</label>
+        <select class="form-select" id="diff-select">
+          <option value="core">CORE — Level 1 Clearance</option>
+          <option value="challenge" selected>CHALLENGE — Level 2 Clearance</option>
+          <option value="expert">EXPERT — Level 3 Clearance</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="startGame()">ENTER THE AGENCY →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HUB ═══ -->
+<div id="screen-hub" class="screen">
+  <div class="hub-inner">
+    <div class="hub-header">
+      <div class="hub-rank" id="hub-rank">RANK: RECRUIT</div>
+      <div class="hub-title">MISSION CONTROL</div>
+      <div class="hub-subtitle" id="hub-sub">Select a zone to begin your mission.</div>
+    </div>
+    <div class="zone-grid" id="zone-grid"></div>
+  </div>
+</div>
+
+<!-- ═══ BRIEFING ═══ -->
+<div id="screen-briefing" class="screen">
+  <div class="briefing-box">
+    <div class="briefing-tag" id="brief-tag">ZONE 1 // MISSION BRIEF</div>
+    <div class="briefing-title" id="brief-title">Zone Title</div>
+    <div class="briefing-narrative" id="brief-narrative">Narrative text here.</div>
+    <div class="diff-title">SELECT CLEARANCE LEVEL</div>
+    <div class="diff-buttons">
+      <div class="diff-btn" id="db-core" onclick="selectDiff('core')">CORE<small>Level 1 — Foundation</small></div>
+      <div class="diff-btn selected" id="db-challenge" onclick="selectDiff('challenge')">CHALLENGE<small>Level 2 — Standard</small></div>
+      <div class="diff-btn" id="db-expert" onclick="selectDiff('expert')">EXPERT<small>Level 3 — Advanced</small></div>
+    </div>
+    <div class="briefing-actions">
+      <button class="btn-secondary" onclick="goHub()">← BACK</button>
+      <button class="btn-primary" style="flex:1" onclick="startZone()">LAUNCH MISSION →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ GAME ═══ -->
+<div id="screen-game" class="screen">
+  <div class="game-inner">
+    <div class="game-header">
+      <div class="game-zone-tag" id="game-zone-tag">ZONE 1</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="game-score-display" id="game-score-display">◆ 0 pts</div>
+    </div>
+    <div id="game-content"></div>
+  </div>
+</div>
+
+<!-- ═══ ZONE DEBRIEF ═══ -->
+<div id="screen-debrief" class="screen">
+  <div class="debrief-box">
+    <div class="debrief-badge">
+      <div class="debrief-badge-icon" id="db-icon">🛡️</div>
+      <div class="debrief-badge-name" id="db-badge-name">BADGE UNLOCKED</div>
+    </div>
+    <div class="debrief-stars" id="db-stars">★★★</div>
+    <div class="debrief-score"><span id="db-score">0</span> pts</div>
+    <div class="debrief-perc" id="db-perc">0% accuracy</div>
+    <div class="debrief-narrative" id="db-narrative">Mission debrief.</div>
+    <div class="debrief-actions">
+      <button class="btn-secondary" onclick="goHub()">◈ Mission Map</button>
+      <button class="btn-primary" onclick="replayZone()">↺ Replay Zone</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RESULTS ═══ -->
+<div id="screen-results" class="screen">
+  <div class="results-box">
+    <div class="results-title">MISSION COMPLETE</div>
+    <div class="results-rank" id="results-rank">CIPHER ELITE</div>
+    <div class="results-total" id="results-total">0</div>
+    <div class="results-summary" id="results-summary"></div>
+    <div class="badges-row" id="results-badges"></div>
+    <div class="results-grid" id="results-grid"></div>
+    <div style="text-align:center;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="goHub()">← Mission Map</button>
+      <button class="btn-primary" onclick="resetGame()">↺ New Recruit</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══ CERTIFICATE ═══ -->
+<div id="screen-certificate" class="screen">
+  <div class="certificate-wrap">
+    <div class="certificate-card">
+      <div class="cert-top">
+        <div class="cert-kicker">CIPHER AGENCY CERTIFICATION</div>
+        <div class="cert-title">MISSION COMPLETION CERTIFICATE</div>
+        <div class="cert-sub">Awarded following successful clearance of OPERATION PHANTOM ZERO</div>
+      </div>
+      <div class="cert-body">
+        <div class="cert-award">THIS CERTIFIES THAT</div>
+        <div class="cert-name" id="cert-name">AGENT</div>
+        <div class="cert-rank" id="cert-rank">CIPHER ELITE</div>
+        <div class="cert-line" id="cert-line">Has demonstrated secure judgement, cyber awareness, and successful threat resolution across legal, security, encryption, attack, and ethics sectors.</div>
+        <div class="cert-score" id="cert-score">FINAL SCORE: 0 pts · BOSS ACCURACY: 0%</div>
+      </div>
+      <div class="cert-footer">
+        <div class="cert-sign">Issued by Mission Control // <span id="cert-date"></span></div>
+        <div class="cert-seal">⚡</div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px;">
+        <button class="btn-secondary" onclick="goHub()">◈ Mission Map</button>
+        <button class="btn-primary" style="width:auto;padding:14px 28px;" onclick="proceedFromCertificate()">VIEW FULL RESULTS →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════
+let state = {
+  callsign: 'AGENT',
+  difficulty: 'challenge',
+  totalScore: 0,
+  zones: { z1: null, z2: null, z3: null, z4: null, z5: null },
+  currentZone: null,
+  currentDiff: 'challenge',
+  sessionScore: 0,
+  bossScore: 0,
+};
+let soundMuted = false;
+let audioCtx = null;
+let pendingBossPct = 0;
+let pendingBossScore = 0;
+
+// Per-zone session score
+let zoneScore = 0;
+let zoneCorrect = 0;
+let zoneTotal = 0;
+
+// Game queue for current zone
+let gameQueue = [];
+let gameIndex = 0;
+let currentGame = null;
+
+
+function getAudioCtx() {
+  if (soundMuted) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freq, duration = 0.08, type = 'sine', gainValue = 0.03) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.value = gainValue;
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  const now = ctx.currentTime;
+  gain.gain.setValueAtTime(gainValue, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+function playCorrectSound() { playTone(660, 0.08, 'triangle', 0.035); setTimeout(()=>playTone(880,0.12,'triangle',0.03), 70); }
+function playWrongSound() { playTone(240, 0.12, 'sawtooth', 0.03); setTimeout(()=>playTone(180,0.16,'sawtooth',0.025), 80); }
+function playUiSound() { playTone(520, 0.05, 'square', 0.02); }
+function toggleMute() {
+  soundMuted = !soundMuted;
+  const btn = document.getElementById('mute-btn');
+  if (btn) btn.textContent = soundMuted ? '🔇 Sound Off' : '🔊 Sound On';
+  if (!soundMuted) playUiSound();
+}
+function getCompletionPct(id) {
+  const result = state.zones[id];
+  return result ? result.pct : 0;
+}
+function getScenarioBonus(diff, text) {
+  const trimmed = (text || '').trim();
+  if (!trimmed) return 0;
+  const goodLength = trimmed.length >= 35;
+  if (!goodLength) return 0;
+  return diff === 'expert' ? 15 : diff === 'challenge' ? 10 : 0;
+}
+function buildResultsInsights() {
+  const zoneOrder = ['z1','z2','z3','z4','z5'];
+  const completed = zoneOrder.filter(id => state.zones[id]);
+  if (!completed.length) {
+    return {
+      strengths: 'No zones completed yet.',
+      improve: 'Complete a mission to generate strengths and next steps.'
+    };
+  }
+  const sorted = completed.slice().sort((a,b)=> (state.zones[b].pct - state.zones[a].pct));
+  const best = sorted[0], worst = sorted[sorted.length-1];
+  return {
+    strengths: `Strongest area: ${ZONES[best].name} (${state.zones[best].pct}% accuracy). ${state.zones[best].pct >= 85 ? 'You showed excellent control of this topic.' : 'A solid performance here.'}`,
+    improve: `Next focus: ${ZONES[worst].name} (${state.zones[worst].pct}% accuracy). Replay this zone on ${state.zones[worst].diff.toUpperCase()} or higher and aim to improve explanation quality as well as score.`
+  };
+}
+
+// ════════════════════════════════════════════════════════
+//  ZONE DEFINITIONS
+// ════════════════════════════════════════════════════════
+const ZONES = {
+  z1: {
+    id: 'z1', num: 1, cls: 'z1',
+    name: 'Legal Frameworks',
+    desc: 'PDPA, CCA, and Copyright Law. Identify which laws apply to each scenario.',
+    icon: '⚖️', badge: 'Law Keeper',
+    narrative: 'PHANTOM has breached NovaTrust\'s systems and leaked customer data. You must advise the legal response team — determine which laws apply, who is liable, and what actions must be taken.',
+    debriefOk: 'PHANTOM\'s legal evasion has been countered. Regulatory notices issued. Sector neutralised.',
+    games: ['z1_mc', 'z1_dnd', 'z1_typing'],
+  },
+  z2: {
+    id: 'z2', num: 2, cls: 'z2',
+    name: 'Hackers & Terminology',
+    desc: 'Hacker types, motivations, and core cybersecurity vocabulary.',
+    icon: '🕵️', badge: 'Threat Profiler',
+    narrative: 'Intercepted PHANTOM dossiers contain profiles of their operatives. You must classify each operative, decode their methods, and master the terminology used in threat analysis.',
+    debriefOk: 'PHANTOM\'s operative network has been mapped. Threat profiles filed. Sector secured.',
+    games: ['z2_dnd', 'z2_mc', 'z2_typing'],
+  },
+  z3: {
+    id: 'z3', num: 3, cls: 'z3',
+    name: 'Encryption',
+    desc: 'Caesar cipher, brute force, HTTPS, and encryption principles.',
+    icon: '🔐', badge: 'Cipher Cracker',
+    narrative: 'PHANTOM has encrypted communications and compromised a weak connection. Crack their cipher, analyse the vulnerability, and demonstrate your understanding of modern encryption.',
+    debriefOk: 'PHANTOM\'s encrypted channel has been cracked. Communications intercepted. Sector cleared.',
+    games: ['z3_cipher', 'z3_mc', 'z3_dnd'],
+  },
+  z4: {
+    id: 'z4', num: 4, cls: 'z4',
+    name: 'Cyber Attacks',
+    desc: 'Malware, phishing, DDoS, SQL injection, and countermeasures.',
+    icon: '🛡️', badge: 'Attack Defender',
+    narrative: 'PHANTOM has launched a multi-vector assault on NovaTrust\'s infrastructure. Identify each attack type, flag the phishing attempt, and recommend the correct countermeasures.',
+    debriefOk: 'All PHANTOM attack vectors have been blocked. Systems restored. Sector neutralised.',
+    games: ['z4_mc', 'z4_phishing', 'z4_dnd'],
+  },
+  z5: {
+    id: 'z5', num: 5, cls: 'z5',
+    name: 'Ethics & Environment',
+    desc: 'Ethical dilemmas, stakeholder impact, and environmental computing issues.',
+    icon: '🌐', badge: 'Ethics Analyst',
+    narrative: 'The final PHANTOM layer is ideological. Navigate ethical grey areas, assess stakeholder impact, and justify your recommendations — there are no simple answers here.',
+    debriefOk: 'The ethical case has been assessed. Your recommendations have been filed with the agency. Sector secured.',
+    games: ['z5_mc', 'z5_scenario', 'z5_dnd'],
+  },
+};
+
+// ════════════════════════════════════════════════════════
+//  QUESTION BANKS
+// ════════════════════════════════════════════════════════
+
+// ── ZONE 1: LEGAL FRAMEWORKS ──
+const Z1_MC = {
+  core: [
+    { q: 'A website collects users\' email addresses and sells them to third-party advertisers without permission. Which law has most likely been broken?', opts: ['Computer Crimes Act (CCA)', 'Personal Data Protection Act (PDPA)', 'Copyright Act', 'Defamation Act'], ans: 1, exp: 'The PDPA protects personal data — including email addresses. Organisations cannot collect, use, or disclose personal data without consent. Selling data to third parties without permission is a direct PDPA violation.' },
+    { q: 'Someone accesses a company\'s computer system without authorisation and reads confidential files. Which law applies?', opts: ['PDPA', 'Copyright Act', 'Computer Crimes Act (CCA)', 'Employment Act'], ans: 2, exp: 'The CCA criminalises unauthorised access to computer systems. Even if no data is stolen or damage caused, the act of accessing a system without permission is an offence under Section 3 of the CCA.' },
+    { q: 'A student copies music from a streaming site and sells CDs of it at school. Which law is broken?', opts: ['PDPA', 'CCA', 'Copyright Act', 'Consumer Protection Act'], ans: 2, exp: 'Copyright law protects original creative works including music. Reproducing and selling copyrighted music without a licence is infringement, regardless of whether it happens at school.' },
+    { q: 'Under the PDPA, which of the following is an organisation REQUIRED to do?', opts: ['Encrypt all data at all times', 'Notify individuals of the purpose for data collection', 'Store data only in Singapore', 'Delete data after one year'], ans: 1, exp: 'The PDPA requires that individuals are informed of the purpose for which their personal data is being collected, used, or disclosed — this is the Notification Obligation.' },
+  ],
+  challenge: [
+    { q: 'A hacker gains access to a company\'s server and copies confidential client data, then threatens to release it unless a ransom is paid. Which TWO laws are most relevant?', opts: ['PDPA only', 'CCA only', 'Copyright Act and PDPA', 'CCA and PDPA'], ans: 3, exp: 'The CCA applies because accessing the system without authorisation is an offence. The PDPA is also relevant because personal data has been compromised — the company has a data breach obligation to notify affected individuals.' },
+    { q: 'A researcher finds a vulnerability in a bank\'s website and reports it anonymously. The bank has not given permission. Under the CCA, which statement is most accurate?', opts: ['The researcher committed no offence as they had good intentions', 'The researcher may have committed an offence even if no damage was caused', 'Only intentional damage triggers CCA liability', 'The PDPA provides immunity for security researchers'], ans: 1, exp: 'The CCA focuses on unauthorised access, not intent or outcome. The researcher accessed a system without authorisation, which is an offence under Section 3 regardless of motivation. Intent may affect sentencing, not guilt.' },
+    { q: 'A company\'s employee accidentally emails customer records to the wrong recipient. Under PDPA, what is the company\'s primary obligation?', opts: ['Sack the employee immediately', 'Notify affected customers and the PDPC if the breach is significant', 'Delete the email and take no further action', 'Blame the employee personally — company is not liable'], ans: 1, exp: 'Under the PDPA Notification Obligation (effective 2021), organisations must notify the PDPC and affected individuals when a breach has occurred that could cause significant harm. The company is responsible for its employees\' handling of data.' },
+    { q: 'Which statement about copyright is FALSE?', opts: ['Copyright is automatic — registration is not required', 'Copyright can be transferred to another person', 'Copyright only protects published works', 'Copyright can expire after a set period'], ans: 2, exp: 'Copyright protects both published AND unpublished works. The moment an original work is created and expressed in some form, copyright applies automatically — no registration needed. This is a very common misconception.' },
+  ],
+  expert: [
+    { q: 'A security firm is hired to perform a penetration test. During the test, they accidentally access a third-party server linked to the client\'s network. Which statement best reflects their legal position?', opts: ['They are fully protected — they had written permission from the client', 'They may still have committed a CCA offence against the third party whose server they accessed', 'The PDPA provides immunity if no data is extracted', 'Penetration testers are always exempt from the CCA'], ans: 1, exp: 'Authorisation under the CCA must come from the owner of the specific system accessed. Permission from Client A does not extend to Third Party B\'s server. This is a critical grey area in penetration testing law — scope of authorisation must be explicitly defined in writing.' },
+    { q: 'A student uploads a pirated Thai film to YouTube but argues that it is "only for sharing, not for profit". Which statement is most accurate?', opts: ['It is allowed because no money was made', 'It is still a Copyright Act breach because copying and distributing creative work without permission is illegal', 'It only breaks PDPA, not copyright law', 'It is allowed if the uploader credits the original creator'], ans: 1, exp: 'Copyright protects films, music, games, books, and software from being copied or distributed without permission. Profit is not required for infringement to occur. Uploading a pirated film is still illegal even if the uploader does not charge money.' },
+  ],
+};
+
+const Z1_DND_DATA = {
+  items: [
+    { id: 'a', text: 'A company shares your medical records with insurers without asking you' },
+    { id: 'b', text: 'A hacker remotely controls your computer without permission' },
+    { id: 'c', text: 'A student copies a novel and distributes it online for free' },
+    { id: 'd', text: 'An employee emails client data to a personal account' },
+    { id: 'e', text: 'A website owner deletes a software licence and resells the software' },
+    { id: 'f', text: 'Someone alters hospital computer records to change patient data' },
+  ],
+  zones: [
+    { id: 'pdpa', label: 'PDPA — Personal Data Protection' },
+    { id: 'cca', label: 'CCA — Computer Crimes Act' },
+    { id: 'copy', label: 'Copyright Act' },
+  ],
+  answers: { a: 'pdpa', b: 'cca', c: 'copy', d: 'pdpa', e: 'copy', f: 'cca' },
+};
+
+const Z1_TYPING = {
+  core: [
+    { q: 'What does PDPA stand for?', ans: 'personal data protection act', hint: 'Think: what type of data does it protect?', bank: ['Personal', 'Data', 'Protection', 'Act'] },
+    { q: 'What does CCA stand for?', ans: 'computer crimes act', hint: 'It deals with offences committed using computers', bank: ['Computer', 'Crimes', 'Act', 'Cyber'] },
+    { q: 'What term describes making a copy of music, film, or software without permission?', ans: 'piracy', hint: 'Also the name given to a type of sea criminal', bank: ['piracy', 'hacking', 'plagiarism', 'theft'] },
+  ],
+  challenge: [
+    { q: 'Under the PDPA, what is the term for the right to access your own personal data held by an organisation?', ans: 'access right', hint: 'Two words — think about what you are entitled to "access"', bank: [] },
+    { q: 'What term describes the act of illegally accessing a computer system without authorisation?', ans: 'unauthorised access', hint: 'This is the exact phrasing used in CCA Section 3', bank: [] },
+    { q: 'What is the term for a collection of data that an organisation is required to protect under PDPA?', ans: 'personal data', hint: 'Two words — the name of the act gives you a clue', bank: [] },
+  ],
+};
+
+// ── ZONE 2: HACKER TYPES ──
+const Z2_DND_DATA = {
+  items: [
+    { id: 'a', text: '"I found this hacking script online — let\'s see what happens!"' },
+    { id: 'b', text: 'Paid by a company to find security flaws legally' },
+    { id: 'c', text: 'Attacks banks for personal financial gain' },
+    { id: 'd', text: 'Hacks government sites to protest a political policy' },
+    { id: 'e', text: 'Tests systems without permission but reports findings ethically' },
+    { id: 'f', text: 'Government-backed; targets foreign infrastructure' },
+  ],
+  zones: [
+    { id: 'white', label: 'White Hat — Ethical Hacker' },
+    { id: 'black', label: 'Black Hat — Criminal Hacker' },
+    { id: 'grey', label: 'Grey Hat — Ambiguous Actor' },
+    { id: 'script', label: 'Script Kiddie' },
+    { id: 'hackt', label: 'Hacktivist' },
+    { id: 'state', label: 'State-Sponsored Hacker' },
+  ],
+  answers: { a: 'script', b: 'white', c: 'black', d: 'hackt', e: 'grey', f: 'state' },
+};
+
+const Z2_MC = {
+  core: [
+    { q: 'What is a "firewall" in cybersecurity?', opts: ['A physical barrier protecting server rooms', 'Software or hardware that monitors and filters network traffic', 'A type of malware', 'An encrypted communication channel'], ans: 1, exp: 'A firewall monitors incoming and outgoing network traffic and applies rules to block unauthorised access. It can be software (on a device) or hardware (on a network). It\'s one of the first lines of defence.' },
+    { q: 'What does "authentication" mean in cybersecurity?', opts: ['Encrypting a message', 'Verifying that a user is who they claim to be', 'Backing up data', 'Scanning for viruses'], ans: 1, exp: 'Authentication is the process of verifying identity — e.g. entering a password, using a fingerprint, or a security token. It answers the question: "Are you really who you say you are?"' },
+    { q: 'What is a "vulnerability" in a computer system?', opts: ['A feature that makes the system faster', 'A weakness that could be exploited by an attacker', 'A type of backup system', 'A firewall rule'], ans: 1, exp: 'A vulnerability is a flaw or weakness in a system\'s design, implementation, or configuration. Attackers exploit vulnerabilities to gain unauthorised access or cause damage.' },
+    { q: 'What does "malware" stand for?', opts: ['Malicious software', 'Mail relay software', 'Managed layer software', 'Multiple access layer ware'], ans: 0, exp: 'Malware is short for "malicious software" — any program designed to harm a system or user. This includes viruses, worms, ransomware, spyware, and trojans.' },
+  ],
+  challenge: [
+    { q: 'What is the key difference between a worm and a virus?', opts: ['A worm requires human action to spread; a virus does not', 'A worm can replicate and spread without a host file; a virus attaches to an existing file', 'A virus targets hardware; a worm targets software', 'There is no meaningful difference'], ans: 1, exp: 'A virus requires a host file and user action (e.g. opening an infected file) to spread. A worm is self-replicating — it can propagate across networks automatically without any user interaction.' },
+    { q: 'What is "social engineering" in the context of cybersecurity?', opts: ['Using social media to recruit hackers', 'Manipulating people psychologically to reveal confidential information or take unsafe actions', 'Building secure social network platforms', 'Encrypting social media communications'], ans: 1, exp: 'Social engineering exploits human psychology rather than technical vulnerabilities. An attacker might impersonate a helpdesk technician, create urgency, or build false trust to get someone to reveal a password or click a malicious link.' },
+    { q: 'What is the purpose of a "penetration test"?', opts: ['Testing whether a building\'s physical security can be breached', 'Legally attempting to hack a system to find vulnerabilities before malicious actors do', 'Installing firewalls on a new system', 'Testing network bandwidth under load'], ans: 1, exp: 'Penetration testing (pen testing) is an authorised simulated cyberattack on a system. Ethical hackers attempt to find and exploit vulnerabilities so organisations can fix them before real attackers strike.' },
+    { q: 'What is the main purpose of two-factor authentication (2FA)?', opts: ['To make passwords shorter and easier to remember', 'To add a second step, such as a code or app approval, so a stolen password alone is not enough', 'To encrypt files stored on a computer', 'To scan email attachments for malware'], ans: 1, exp: 'Two-factor authentication adds a second layer of security after the password, such as a code sent to a phone or an authenticator app prompt. This makes it much harder for attackers to get into an account even if they know the password.' },
+  ],
+  expert: [
+    { q: 'Three university students discover a security flaw in a popular student app, report it, but still face legal trouble because they accessed data without permission. Which hacker type BEST fits them?', opts: ['White Hat Hacker', 'Grey Hat Hacker', 'Black Hat Hacker', 'Script Kiddie'], ans: 1, exp: 'This matches a grey hat case best: they were not trying to steal money or cause harm, but they still broke rules by accessing data without permission. A white hat hacker would normally have explicit authorisation before testing the system.' },
+  ],
+};
+
+const Z2_TYPING = {
+  core: [
+    { q: 'What is the term for software that records everything a user types?', ans: 'keylogger', hint: 'It "logs" your "keys"', bank: ['keylogger', 'spyware', 'rootkit', 'tracker'] },
+    { q: 'What three-letter abbreviation describes the process of converting data into an unreadable format to protect it?', ans: 'encryption', hint: 'Think: making data unreadable to unauthorised users', bank: ['encryption', 'hashing', 'firewall', 'VPN'] },
+    { q: 'What is the term for a hacker who is paid to test the security of a system legally?', ans: 'white hat', hint: 'Think: the colour associated with good/legal intent', bank: ['white hat', 'black hat', 'grey hat', 'pen tester'] },
+  ],
+  challenge: [
+    { q: 'What is the name for using a password plus a second code or app approval when logging in?', ans: 'two-factor authentication', hint: 'Often shortened to 2FA', bank: [] },
+    { q: 'What is the term for trying many password combinations very quickly until one works?', ans: 'brute force attack', hint: 'It is named after using raw repeated guesses', bank: [] },
+    { q: 'What type of attack involves flooding a system with traffic to make it unavailable?', ans: 'ddos', hint: 'Three letters — "Distributed Denial of ___"', bank: [] },
+  ],
+};
+
+// ── ZONE 3: ENCRYPTION ──
+const Z3_CIPHER_PUZZLES = [
+  { cipher: 'KHOOR ZRUOG', shift: 3, plain: 'HELLO WORLD', context: 'PHANTOM has encoded a greeting. Crack it.' },
+  { cipher: 'FUBSWR LV IXQB', shift: 3, plain: 'CRYPTO IS FUN', context: 'A training message from CIPHER Academy.' },
+  { cipher: 'DWWDFN DW GDZQ', shift: 3, plain: 'ATTACK AT DAWN', context: 'PHANTOM orders intercepted. Decrypt now.' },
+];
+
+const Z3_MC = {
+  core: [
+    { q: 'What is encryption?', opts: ['Deleting sensitive data permanently', 'Converting data into an unreadable form that requires a key to decode', 'Compressing files to save storage', 'Scanning files for malware'], ans: 1, exp: 'Encryption transforms plaintext into ciphertext using an algorithm and a key. Only someone with the correct key can decrypt and read the original data.' },
+    { q: 'In a Caesar cipher with a shift of 3, what does the letter "A" become?', opts: ['B', 'C', 'D', 'E'], ans: 2, exp: 'With a shift of 3, every letter moves 3 positions forward in the alphabet. A→D, B→E, C→F, and so on. This is one of the simplest (and least secure) encryption methods.' },
+    { q: 'What does HTTPS stand for?', opts: ['Hyper Transfer Text Protocol Secure', 'HyperText Transfer Protocol Secure', 'High Transfer Technology Protocol Safe', 'Hybrid Text Transfer Protocol System'], ans: 1, exp: 'HTTPS = HyperText Transfer Protocol Secure. The "S" means the connection is encrypted using TLS (Transport Layer Security), protecting data in transit between your browser and the web server.' },
+    { q: 'What is a "key" in the context of encryption?', opts: ['A physical device that unlocks a server room', 'A secret value used to encrypt and/or decrypt data', 'The name of the algorithm used', 'The length of the encrypted message'], ans: 1, exp: 'An encryption key is a piece of data (a string of bits) used by an algorithm to transform plaintext to ciphertext. Without the key, decryption is extremely difficult even if you know the algorithm used.' },
+  ],
+  challenge: [
+    { q: 'What is the main weakness of the Caesar cipher?', opts: ['It requires a powerful computer to run', 'There are only 25 possible shifts, making it trivial to brute-force', 'It cannot encrypt letters, only numbers', 'It requires both parties to meet in person'], ans: 1, exp: 'With only 25 possible shift values (1–25), an attacker can try every single option in seconds — this is called a brute-force attack. Modern encryption uses keys with billions of possible values to prevent this.' },
+    { q: 'What is the difference between symmetric and asymmetric encryption?', opts: ['Symmetric uses one key for both encryption and decryption; asymmetric uses a public key to encrypt and a private key to decrypt', 'Symmetric is faster but less secure in all cases; asymmetric is slower but always better', 'Symmetric only works for text; asymmetric works for all file types', 'There is no meaningful difference in modern systems'], ans: 0, exp: 'Symmetric encryption uses the same key to encrypt and decrypt — fast, but key distribution is a challenge. Asymmetric uses a public key (anyone can encrypt) and a private key (only the owner can decrypt) — solving the key exchange problem at the cost of speed.' },
+    { q: 'When you see a padlock icon in your browser\'s address bar, it means:', opts: ['The website is safe from all cyber attacks', 'The connection between your browser and the server is encrypted', 'The website has been verified as honest', 'Your password is being stored securely on the server'], ans: 1, exp: 'The padlock indicates a TLS/SSL encrypted connection (HTTPS). It means data in transit is encrypted and the server certificate has been validated. It does NOT guarantee the site itself is trustworthy or that your data is stored safely.' },
+    { q: 'Why are short passwords much easier to brute-force than long, complex passwords?', opts: ['Short passwords use a different alphabet', 'There are far fewer possible combinations to try', 'Hackers are only allowed to test short passwords', 'Long passwords cannot be guessed by computers'], ans: 1, exp: 'Brute force works by trying possible combinations. A short password has far fewer combinations than a longer one with numbers, symbols, and mixed case. That is why length and complexity make passwords much stronger.' },
+  ],
+  expert: [
+    { q: 'What is the difference between plaintext and ciphertext?', opts: ['Plaintext is the readable original message; ciphertext is the scrambled unreadable version', 'Plaintext is encrypted data; ciphertext is deleted data', 'Plaintext is a password; ciphertext is a username', 'There is no difference — the words mean the same thing'], ans: 0, exp: 'Plaintext is the original readable message before encryption. Ciphertext is the unreadable scrambled version after encryption has been applied.' },
+  ],
+};
+
+const Z3_DND_DATA = {
+  items: [
+    { id: 'a', text: 'Online banking login page (username + password)' },
+    { id: 'b', text: 'Two spies exchanging coded notes by hand' },
+    { id: 'c', text: 'A basic HTTP website with no login' },
+    { id: 'd', text: 'End-to-end encrypted messaging app (e.g. Signal)' },
+    { id: 'e', text: 'A Caesar cipher with shift of 3' },
+    { id: 'f', text: 'A company\'s internal file server using VPN' },
+  ],
+  zones: [
+    { id: 'https', label: 'HTTPS / TLS Encryption' },
+    { id: 'e2e', label: 'End-to-End Encryption' },
+    { id: 'sym', label: 'Symmetric / Classical Cipher' },
+    { id: 'none', label: 'No/Minimal Encryption' },
+  ],
+  answers: { a: 'https', b: 'sym', c: 'none', d: 'e2e', e: 'sym', f: 'e2e' },
+};
+
+// ── ZONE 4: CYBER ATTACKS ──
+const Z4_MC = {
+  core: [
+    { q: 'What is a phishing attack?', opts: ['Infecting a computer with a self-replicating program', 'Sending fake emails or messages to trick users into revealing sensitive information', 'Overloading a server with traffic', 'Injecting malicious code into a database'], ans: 1, exp: 'Phishing attacks use deceptive communications (usually emails) that appear to come from trusted sources. The goal is to trick the victim into clicking a malicious link, downloading malware, or entering credentials on a fake site.' },
+    { q: 'What is ransomware?', opts: ['Software that helps recover deleted files', 'Malware that encrypts a victim\'s files and demands payment for the decryption key', 'A type of spam email filter', 'A tool used by white hat hackers'], ans: 1, exp: 'Ransomware encrypts the victim\'s data and displays a ransom demand — usually requiring payment in cryptocurrency. Even after paying, there\'s no guarantee the attacker will provide the decryption key.' },
+    { q: 'What does DDoS stand for?', opts: ['Dynamic Data over Secure Systems', 'Distributed Denial of Service', 'Direct Digital Override System', 'Dual Device Operating Service'], ans: 1, exp: 'DDoS = Distributed Denial of Service. Attackers use many compromised devices (a botnet) to flood a target server with traffic, making it unavailable to legitimate users.' },
+    { q: 'What is a Man-in-the-Middle (MitM) attack?', opts: ['Two hackers working together on the same target', 'An attacker secretly intercepts and possibly alters communication between two parties', 'A virus that spreads through email attachments', 'A brute-force attack on a password'], ans: 1, exp: 'In a MitM attack, the attacker positions themselves between two communicating parties — intercepting and potentially reading or modifying data without either party knowing. It exploits weak or unencrypted connections.' },
+  ],
+  challenge: [
+    { q: 'What is SQL injection and what does it exploit?', opts: ['A DDoS technique that targets SQL servers specifically', 'Inserting malicious SQL code into an input field to manipulate a database', 'An attack that guesses database passwords through brute force', 'Copying a database using SQL commands'], ans: 1, exp: 'SQL injection exploits insufficient input validation. By entering SQL code (e.g. \' OR 1=1 --) into a form field, an attacker can manipulate the database query — bypassing authentication, extracting data, or deleting records.' },
+    { q: 'Which countermeasure is MOST effective against SQL injection attacks?', opts: ['Using a stronger password on the database', 'Input validation and parameterised queries (prepared statements)', 'Encrypting the database with AES', 'Running a DDoS protection service'], ans: 1, exp: 'Parameterised queries (prepared statements) separate SQL code from user input — so even if a user enters SQL code, it is treated as data, not executed as a command. Input validation adds another layer by rejecting suspicious input.' },
+    { q: 'A company notices their website is extremely slow and getting millions of requests per second from thousands of different IP addresses. What type of attack is this?', opts: ['SQL injection', 'Phishing', 'Distributed Denial of Service (DDoS)', 'Keylogging'], ans: 2, exp: 'The key indicators are: millions of requests, from thousands of different IPs (distributed), causing the site to slow/crash (denial of service). This is a classic DDoS signature — the distributed nature makes it hard to block by simply blacklisting one IP.' },
+    { q: 'What is a "trojan horse" in cybersecurity?', opts: ['A virus that arrives via a wooden box', 'Malware disguised as legitimate software that the user installs willingly', 'A type of firewall bypass technique', 'A brute-force password cracking tool'], ans: 1, exp: 'Like the Trojan Horse of Greek mythology, this malware disguises itself as useful software. Once installed by the user, it creates a backdoor or delivers a payload — spyware, ransomware, etc. It relies on social engineering, not technical exploits.' },
+  ],
+  expert: [
+    { q: 'An attacker sends a phishing email to 5,000 employees but only targets the CEO specifically with a highly personalised version. What is the CEO-targeted variant called?', opts: ['Whale phishing', 'Spear phishing', 'Clone phishing', 'Vishing'], ans: 1, exp: 'Spear phishing targets specific individuals with personalised content — using their name, role, or recent activities. When it specifically targets senior executives (CEOs, CFOs), it is sometimes called "whaling." Both are far more dangerous than generic phishing because they are harder to recognise.' },
+  ],
+};
+
+// Phishing email game data
+const Z4_PHISHING = {
+  from_display: 'IT Security Team <it.security@n0vatrust-bank.com>',
+  from_suspicious: true,
+  from_reason: 'Domain is "n0vatrust" (zero instead of "o") — not the real novtrust.com',
+  subject: 'URGENT: Your account will be suspended in 24 hours',
+  subject_suspicious: true,
+  subject_reason: 'Urgency language is a classic phishing tactic to prevent careful thought',
+  body_parts: [
+    { text: 'Dear Customer,', suspicious: false },
+    { text: ' We have detected ', suspicious: false },
+    { text: 'suspicious activity on your account', suspicious: false },
+    { text: ' and your access will be ', suspicious: false },
+    { text: 'suspended within 24 hours', suspicious: true, reason: 'Artificial urgency — designed to panic you into acting without thinking' },
+    { text: ' unless you verify your details immediately.\n\nPlease ', suspicious: false },
+    { text: 'click here: http://novtrust-secure-login.xyz/verify', suspicious: true, reason: 'Suspicious URL — not the real bank\'s domain. Phishing sites often use similar-looking domains.' },
+    { text: ' to confirm your identity.\n\nYou will need to provide your ', suspicious: false },
+    { text: 'full password and PIN', suspicious: true, reason: 'Legitimate organisations NEVER ask for your full password via email' },
+    { text: '.\n\nFailure to act will result in permanent account closure.\n\nRegards,\nNovaTrust Security Department', suspicious: false },
+  ],
+  total_flags: 4, // from + subject + 2 body
+};
+
+const Z4_DND_DATA = {
+  items: [
+    { id: 'a', text: 'Phishing attack targeting staff email' },
+    { id: 'b', text: 'DDoS attack on web server' },
+    { id: 'c', text: 'SQL injection on login form' },
+    { id: 'd', text: 'Ransomware encrypting company files' },
+    { id: 'e', text: 'Hacker intercepts Wi-Fi traffic (MitM)' },
+  ],
+  zones: [
+    { id: 'train', label: 'Countermeasure: User Training / Awareness' },
+    { id: 'rate', label: 'Countermeasure: Rate Limiting / Load Balancer' },
+    { id: 'valid', label: 'Countermeasure: Input Validation / Prepared Statements' },
+    { id: 'backup', label: 'Countermeasure: Regular Backups / Anti-malware' },
+    { id: 'https', label: 'Countermeasure: HTTPS / Encryption in Transit' },
+  ],
+  answers: { a: 'train', b: 'rate', c: 'valid', d: 'backup', e: 'https' },
+};
+
+// ── ZONE 5: ETHICS ──
+const Z5_MC = {
+  core: [
+    { q: 'A company collects far more personal data than they need for their service. What ethical principle does this violate?', opts: ['Data minimisation — only collect what is necessary', 'Data maximisation — more data is always better', 'The principle of transparency', 'The right to be forgotten'], ans: 0, exp: 'Data minimisation is a core ethical (and legal) principle: organisations should collect only the minimum data necessary for the stated purpose. Collecting excess data increases privacy risk and breaches trust.' },
+    { q: 'What is the key difference between an ethical concern and a moral concern in computing?', opts: ['Ethical concerns are about rules, laws, or professional standards; moral concerns are about what feels fair or right', 'Ethical concerns only affect adults; moral concerns only affect children', 'Ethical concerns are always environmental; moral concerns are always legal', 'There is no real difference between them'], ans: 0, exp: 'The lesson distinguishes ethical concerns from moral concerns. Ethical concerns focus on rules, laws, consent, and professional standards. Moral concerns focus on fairness, conscience, and whether something feels right or wrong to society.' },
+    { q: 'Which of the following is an example of an environmental impact of computing?', opts: ['A programmer writing inefficient code', 'Data centres consuming large amounts of electricity and water for cooling', 'Using open-source software', 'Writing programs in Python instead of C'], ans: 1, exp: 'Data centres worldwide consume approximately 1-2% of global electricity. They also require significant water for cooling. As cloud computing grows, this environmental footprint becomes increasingly significant.' },
+  ],
+  challenge: [
+    { q: 'A company\'s AI hiring tool is found to discriminate against female applicants because it was trained on historical data that reflected past bias. Who is MOST responsible?', opts: ['The AI — it made the decisions autonomously', 'The company — they chose to use and deploy the system without adequate testing for bias', 'The candidates — they should have known AI is used', 'The original employees whose past decisions created the training data'], ans: 1, exp: 'While multiple parties share some responsibility, the company bears primary responsibility. They chose to deploy the system, had a duty to test for discriminatory outcomes, and had the power to intervene. "The AI decided" is not an acceptable defence — humans are responsible for systems they deploy.' },
+    { q: 'What is "planned obsolescence" in computing, and what is the main ethical concern?', opts: ['When computers are planned to last 10+ years', 'Manufacturers deliberately designing products to fail or become incompatible, forcing purchases of new devices — creating e-waste', 'Planning software updates in advance', 'When ethical hackers plan their approach before a penetration test'], ans: 1, exp: 'Planned obsolescence is the practice of designing products with a limited lifespan or making older models incompatible with new software. This drives consumer spending but contributes massively to e-waste — discarded electronics are the fastest-growing waste stream globally.' },
+    { q: 'In the Cambridge Analytica scandal, what was the main ethical issue?', opts: ['Facebook used too much electricity', 'Personal data was harvested and used without proper consent', 'The adverts were badly designed', 'The website was offline for too long'], ans: 1, exp: 'The ethical issue was that personal data was collected and used without proper informed consent. The quiz app harvested not only users\' data but also their friends\' data, which was then used for targeted political advertising.' },
+    { q: 'What is "e-waste" and why is it considered a global ethical issue?', opts: ['Electronic spam emails', 'Discarded electronic devices that contain toxic materials and are often exported to poorer countries for unsafe disposal', 'Wasted electricity from idle computers', 'Low-quality digital content online'], ans: 1, exp: 'E-waste (electronic waste) includes old phones, computers, and devices. They contain toxic materials (lead, mercury, cadmium). Much is shipped to developing nations where workers — sometimes children — dismantle them unsafely, causing serious health and environmental damage. This is a significant global justice issue.' },
+  ],
+  expert: [
+    { q: 'A government uses facial recognition cameras in shopping centres without asking citizens for consent. Which is the BEST classification?', opts: ['Mainly environmental', 'Mainly ethical because it involves privacy, rules, and consent — though moral concerns may also be argued', 'Mainly copyright', 'Not a concern because the technology works'], ans: 1, exp: 'This mirrors one of the trickier lesson scenarios. The strongest answer is ethical because the main issue is privacy and consent. However, students can also argue there is a moral concern because people may feel the surveillance is unfair or intrusive.' },
+  ],
+};
+
+const Z5_SCENARIO = {
+  core: [
+    { title: 'The Tracking Algorithm', story: 'A social media app changes its algorithm to show more content that makes teenagers anxious because it keeps them scrolling for longer.', q: 'Which type of concern is the BEST fit and why?', opts: ['Environmental — because servers use electricity', 'Moral — because the algorithm is causing harm in a way that feels unfair or wrong, even if it may not be illegal', 'Copyright — because algorithms are creative work', 'Not a concern if profits rise'], ans: 1, exp: 'This closely matches the lesson idea that some technologies may be morally wrong even if no law has clearly been broken. The key issue is unfair harm to users, especially teenagers, caused by design choices that prioritise engagement over wellbeing.' },
+  ],
+  challenge: [
+    { title: 'The E-Waste Route', story: 'A tech company ships old laptops overseas where workers, including children, burn them in open air to recover copper and other valuable metals.', q: 'Why is this mainly an environmental concern?', opts: ['Because the devices are no longer useful', 'Because burning and dismantling electronics releases toxic chemicals into air, soil, and water and harms people living nearby', 'Because it breaks copyright law', 'Because it makes Wi-Fi slower'], ans: 1, exp: 'This matches the e-waste case study from the lesson. The main concern is the environmental and health damage caused by toxic chemicals such as lead and mercury, especially in developing countries where disposal is unsafe.' },
+    { title: 'The AI Dilemma', story: 'A school deploys an AI system that predicts which students are likely to fail their exams. It uses factors including gender, postal code, and past grades. It has 75% accuracy.', q: 'What is the strongest ethical objection to this system?', opts: ['75% accuracy is not high enough to be useful', 'The system may discriminate based on protected characteristics and creates a self-fulfilling prophecy that reduces opportunities for disadvantaged students', 'AI should not be used in schools at all', 'The system violates copyright law'], ans: 1, exp: 'Using postal code and gender as predictive factors risks encoding and reinforcing existing social inequalities. If students are pre-labelled as likely to fail, they may receive fewer resources or be treated differently — making the prediction more likely to come true. This is a self-fulfilling prophecy with serious equity implications.' },
+  ],
+};
+
+const Z5_DND_DATA = {
+  items: [
+    { id: 'a', text: 'Switching data centres to renewable energy sources' },
+    { id: 'b', text: 'Designing phones to be unrepairable after 2 years' },
+    { id: 'c', text: 'Using energy-efficient coding practices' },
+    { id: 'd', text: 'Shipping e-waste to developing countries for informal recycling' },
+    { id: 'e', text: 'Providing refurbished devices to students in low-income areas' },
+    { id: 'f', text: 'Running unused servers 24/7 at low utilisation' },
+  ],
+  zones: [
+    { id: 'pos', label: 'Environmentally / Ethically POSITIVE' },
+    { id: 'neg', label: 'Environmentally / Ethically NEGATIVE' },
+  ],
+  answers: { a: 'pos', b: 'neg', c: 'pos', d: 'neg', e: 'pos', f: 'neg' },
+};
+
+// ════════════════════════════════════════════════════════
+//  GAME BUILDERS
+// ════════════════════════════════════════════════════════
+
+function buildGames(zoneId, diff) {
+  const z = ZONES[zoneId];
+  const games = [];
+  for (const gid of z.games) {
+    switch(gid) {
+      case 'z1_mc':    games.push(...buildMCGames(Z1_MC, diff, 'Legal Frameworks')); break;
+      case 'z1_dnd':   games.push(buildDNDGame(Z1_DND_DATA, 'DRAG & DROP', 'Sort each scenario into the correct law category.', diff)); break;
+      case 'z1_typing': games.push(...buildTypingGames(Z1_TYPING, diff, 'Legal Terminology')); break;
+      case 'z2_dnd':   games.push(buildDNDGame(Z2_DND_DATA, 'DRAG & DROP', 'Classify each hacker description into the correct type.', diff)); break;
+      case 'z2_mc':    games.push(...buildMCGames(Z2_MC, diff, 'Security Concepts')); break;
+      case 'z2_typing': games.push(...buildTypingGames(Z2_TYPING, diff, 'Security Vocabulary')); break;
+      case 'z3_cipher': games.push(buildCipherGame(diff)); break;
+      case 'z3_mc':    games.push(...buildMCGames(Z3_MC, diff, 'Encryption Theory')); break;
+      case 'z3_dnd':   games.push(buildDNDGame(Z3_DND_DATA, 'DRAG & DROP', 'Match each communication scenario to the correct encryption type.', diff)); break;
+      case 'z4_mc':    games.push(...buildMCGames(Z4_MC, diff, 'Attack Identification')); break;
+      case 'z4_phishing': games.push(buildPhishingGame()); break;
+      case 'z4_dnd':   games.push(buildDNDGame(Z4_DND_DATA, 'DRAG & DROP', 'Match each attack to its most effective countermeasure.', diff)); break;
+      case 'z5_mc':    games.push(...buildMCGames(Z5_MC, diff, 'Ethical Analysis')); break;
+      case 'z5_scenario': games.push(...buildScenarioGames(Z5_SCENARIO, diff)); break;
+      case 'z5_dnd':   games.push(buildDNDGame(Z5_DND_DATA, 'CLASSIFY', 'Sort each computing practice by its ethical/environmental impact.', diff)); break;
+    }
+  }
+  return games;
+}
+
+function pickQuestions(pool, diff, n=3) {
+  const list = pool[diff] || pool['challenge'] || [];
+  const shuffled = [...list].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, Math.min(n, shuffled.length));
+}
+
+function buildMCGames(pool, diff, label) {
+  const qs = pickQuestions(pool, diff, diff === 'expert' ? 3 : 4);
+  return qs.map((q, i) => ({
+    type: 'mc', label: label.toUpperCase(),
+    question: q.q, options: q.opts, answer: q.ans, explanation: q.exp,
+  }));
+}
+
+function buildTypingGames(pool, diff, label) {
+  const qs = pickQuestions(pool, diff, 2);
+  return qs.map(q => ({
+    type: 'typing', label: 'TERMINOLOGY',
+    question: q.q, answer: q.ans, hint: q.hint,
+    bank: diff === 'core' ? q.bank : [],
+  }));
+}
+
+function buildDNDGame(data, label, sub, diff) {
+  // Limit items for core
+  let items = [...data.items];
+  if (diff === 'core') items = items.slice(0, Math.min(4, items.length));
+  return { type: 'dnd', label, sub, items, zones: data.zones, answers: data.answers };
+}
+
+function buildCipherGame(diff) {
+  const puzzle = Z3_CIPHER_PUZZLES[Math.floor(Math.random() * Z3_CIPHER_PUZZLES.length)];
+  return {
+    type: 'cipher', label: 'CAESAR CIPHER',
+    cipher: puzzle.cipher, shift: puzzle.shift, plain: puzzle.plain,
+    context: puzzle.context,
+    showShift: diff === 'core', showRange: diff === 'challenge',
+  };
+}
+
+function buildPhishingGame() {
+  return { type: 'phishing', label: 'PHISHING DETECTOR', data: Z4_PHISHING };
+}
+
+function buildScenarioGames(pool, diff) {
+  const qs = pickQuestions(pool, diff, 1);
+  return qs.map(q => ({
+    type: 'scenario', label: 'SCENARIO ANALYSIS',
+    title: q.title, story: q.story,
+    question: q.q, options: q.opts, answer: q.ans, explanation: q.exp,
+  }));
+}
+
+// ════════════════════════════════════════════════════════
+//  GAME RENDERER
+// ════════════════════════════════════════════════════════
+
+
+function applyZoneTheme() {
+  const sg = document.getElementById('screen-game');
+  if (!sg) return;
+  sg.classList.remove('zone-theme-z1','zone-theme-z2','zone-theme-z3','zone-theme-z4','zone-theme-z5');
+  if (state.currentZone) sg.classList.add(`zone-theme-${state.currentZone}`);
+}
+
+function getZoneSignature() {
+  const signatures = {
+    z1: { title: 'CASE FILE MODE', desc: 'Review the incident evidence, match it to the correct law, and file the strongest legal response.', tags: ['PDPA','CCA','COPYRIGHT','EVIDENCE'] },
+    z2: { title: 'THREAT PROFILE BOARD', desc: 'Classify actors, identify motives, and build accurate threat profiles using the correct cybersecurity terminology.', tags: ['HACKER TYPES','TERMS','MOTIVE','PROFILE'] },
+    z3: { title: 'CODEBREAKER CONSOLE', desc: 'Use the decrypt console to brute-force ciphers, inspect secure connections, and identify how encryption protects data.', tags: ['CAESAR','HTTPS','BRUTE FORCE','KEYS'] },
+    z4: { title: 'DEFENCE CONSOLE', desc: 'Hunt live threats, flag suspicious indicators, and lock in the right defensive response before systems fail.', tags: ['PHISHING','DDoS','SQLi','MitM'] },
+    z5: { title: 'DECISION CHAMBER', desc: 'Weigh fairness, consent, and environmental impact. Strong answers justify a judgement, not just pick one.', tags: ['ETHICAL','MORAL','ENVIRONMENTAL','JUDGEMENT'] },
+  };
+  return signatures[state.currentZone] || { title: 'MISSION MODE', desc: 'Complete the task.', tags: [] };
+}
+
+function getSignaturePanelHtml() {
+  const sig = getZoneSignature();
+  return `<div class="signature-panel"><div class="signature-title">${sig.title}</div><div class="signature-desc">${sig.desc}</div><div class="signature-tags">${sig.tags.map(t => `<span class="signature-tag">${t}</span>`).join('')}</div></div>`;
+}
+
+function getMCSubtext() {
+  const map = {
+    z1: 'Review the evidence and apply the correct law.',
+    z2: 'Select the best threat-analysis answer.',
+    z3: 'Choose the strongest encryption answer.',
+    z4: 'Choose the best defensive judgement.',
+    z5: 'Select the strongest ethical or environmental judgement.'
+  };
+  return map[state.currentZone] || 'Select the best answer.';
+}
+
+function getDndButtonLabel() {
+  const map = { z1: 'FILE CASES', z2: 'TAG PROFILES', z3: 'LOCK CATEGORIES', z4: 'LOCK DEFENCES', z5: 'LOCK JUDGEMENT' };
+  return map[state.currentZone] || 'CHECK ANSWERS';
+}
+
+function getScenarioLensHtml() {
+  if (state.currentZone !== 'z5') return '';
+  return `<div class="signature-tags" style="margin-bottom:14px;"><span class="signature-tag">LENS: FAIRNESS</span><span class="signature-tag">LENS: PRIVACY</span><span class="signature-tag">LENS: HARM</span><span class="signature-tag">LENS: PLANET</span></div>`;
+}
+
+function renderGame(game, index, total) {
+  const content = document.getElementById('game-content');
+  applyZoneTheme();
+  document.getElementById('progress-fill').style.width = `${(index / total) * 100}%`;
+  document.getElementById('game-score-display').textContent = `◆ ${zoneScore} pts`;
+
+  if (game.type === 'mc') renderMC(game, content);
+  else if (game.type === 'typing') renderTyping(game, content);
+  else if (game.type === 'dnd') renderDND(game, content);
+  else if (game.type === 'cipher') renderCipher(game, content);
+  else if (game.type === 'phishing') renderPhishing(game, content);
+  else if (game.type === 'scenario') renderScenario(game, content);
+}
+
+function renderMC(game, container) {
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  container.innerHTML = `
+    <div class="zone-shell">${getSignaturePanelHtml()}
+      <div class="game-card">
+        <div class="game-type-badge">${game.label}</div>
+        <div class="game-question">${game.question}</div>
+        <div class="game-sub">${getMCSubtext()}</div>
+        <div class="mc-options" id="mc-opts">
+          ${game.options.map((o, i) => `
+            <div class="mc-option" id="opt-${i}" onclick="answerMC(${i}, ${game.answer})">
+              <span class="mc-letter">${letters[i]}.</span>
+              <span>${o}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="feedback-box" id="mc-feedback"></div>
+      </div>
+    </div>
+    <div class="game-nav" id="game-nav" style="display:none">
+      <button class="btn-primary" onclick="nextGame()">NEXT →</button>
+    </div>
+  `;
+}
+
+function answerMC(chosen, correct) {
+  const opts = document.querySelectorAll('.mc-option');
+  opts.forEach(o => o.classList.add('disabled'));
+  const isRight = chosen === correct;
+  opts[chosen].classList.add(isRight ? 'correct' : 'wrong');
+  if (!isRight) opts[correct].classList.add('correct');
+  const fb = document.getElementById('mc-feedback');
+  fb.className = `feedback-box show ${isRight ? 'correct' : 'wrong'}`;
+  const pts = isRight ? getPts() : 0;
+  if (isRight) { zoneScore += pts; zoneCorrect++; playCorrectSound(); } else { playWrongSound(); }
+  zoneTotal++;
+  fb.innerHTML = `<div class="feedback-title">${isRight ? '✓ CORRECT +' + pts + ' pts' : '✗ INCORRECT'}</div>${currentGame.explanation}`;
+  document.getElementById('game-score-display').textContent = `◆ ${zoneScore} pts`;
+  document.getElementById('game-nav').style.display = 'flex';
+}
+
+function renderTyping(game, container) {
+  const bankHtml = game.bank && game.bank.length > 0
+    ? `<div class="word-bank mb16" id="word-bank">${game.bank.map(w => `<span class="word-chip" onclick="useWord('${w}')">${w}</span>`).join('')}</div>` : '';
+  container.innerHTML = `
+    <div class="zone-shell">${getSignaturePanelHtml()}
+      <div class="game-card">
+        <div class="game-type-badge">${game.label}</div>
+        <div class="game-question">${game.question}</div>
+        <div class="game-sub">Type your answer below.</div>
+        ${bankHtml}
+        <div class="typing-wrap">
+          <input type="text" class="typing-input" id="typing-ans" placeholder="Type your answer..." autocomplete="off" onkeydown="if(event.key==='Enter')checkTyping()">
+          <div class="typing-hint">💡 ${game.hint}</div>
+        </div>
+        <div class="feedback-box" id="typing-feedback"></div>
+      </div>
+    </div>
+    <div class="game-nav mt16">
+      <button class="btn-secondary" id="check-btn" onclick="checkTyping()">CHECK ANSWER</button>
+      <button class="btn-primary hidden" id="next-btn" onclick="nextGame()">NEXT →</button>
+    </div>
+  `;
+  document.getElementById('typing-ans').focus();
+}
+
+function useWord(w) {
+  const inp = document.getElementById('typing-ans');
+  if (!inp) return;
+  inp.value = w;
+  inp.focus();
+}
+
+function checkTyping() {
+  const inp = document.getElementById('typing-ans');
+  const val = inp.value.trim().toLowerCase();
+  const accepted = (currentGame.acceptedAnswers || [currentGame.answer]).map(a => a.toLowerCase());
+  const isRight = accepted.includes(val);
+  const fb = document.getElementById('typing-feedback');
+  fb.className = `feedback-box show ${isRight ? 'correct' : 'wrong'}`;
+  const pts = isRight ? getPts() : 0;
+  if (isRight) { zoneScore += pts; zoneCorrect++; playCorrectSound(); } else { playWrongSound(); }
+  zoneTotal++;
+  fb.innerHTML = `<div class="feedback-title">${isRight ? '✓ CORRECT +' + pts + ' pts' : '✗ INCORRECT'}</div>${isRight ? 'Well done!' : `The correct answer is: <strong>${currentGame.answer}</strong>`}<br>${currentGame.hint}`;
+  document.getElementById('game-score-display').textContent = `◆ ${zoneScore} pts`;
+  inp.disabled = true;
+  document.getElementById('next-btn').classList.remove('hidden');
+  const checkBtn = document.getElementById('check-btn');
+  if (checkBtn) checkBtn.classList.add('hidden');
+}
+
+function renderDND(game, container) {
+  const shuffled = [...game.items].sort(() => Math.random() - 0.5);
+  container.innerHTML = `
+    <div class="zone-shell">${getSignaturePanelHtml()}
+      <div class="game-card">
+        <div class="game-type-badge">${game.label}</div>
+        <div class="game-question">Drag each item into the correct category.</div>
+        <div class="game-sub">${game.sub}</div>
+        <div class="dnd-container">
+          <div class="dnd-items" id="dnd-source">
+            ${shuffled.map(item => `
+              <div class="dnd-item" id="dnd-${item.id}" draggable="true" data-id="${item.id}"
+                ondragstart="dragStart(event)" ondragend="dragEnd(event)">${item.text}</div>
+            `).join('')}
+          </div>
+          <div class="dnd-zones" id="dnd-zones">
+            ${game.zones.map(z => `
+              <div class="dnd-zone" id="zone-${z.id}"
+                ondragover="event.preventDefault();this.classList.add('over')"
+                ondragleave="this.classList.remove('over')"
+                ondrop="dropItem(event,'${z.id}')">
+                <div class="dnd-zone-label">${z.label}</div>
+                <div class="dnd-zone-items" id="zone-items-${z.id}"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="feedback-box" id="dnd-feedback"></div>
+      </div>
+    </div>
+    <div class="game-nav mt16">
+      <button class="btn-secondary" id="check-btn" onclick="checkDND()">${getDndButtonLabel()}</button>
+      <button class="btn-primary hidden" id="next-btn" onclick="nextGame()">NEXT →</button>
+    </div>
+  `;
+  addTouchDND();
+}
+
+let dragId = null;
+function dragStart(e) { dragId = e.target.dataset.id; e.target.classList.add('dragging'); }
+function dragEnd(e) { e.target.classList.remove('dragging'); }
+
+function dropItem(e, zoneId) {
+  e.preventDefault();
+  const zone = document.getElementById(`zone-${zoneId}`);
+  zone.classList.remove('over');
+  if (!dragId) return;
+  const item = document.getElementById(`dnd-${dragId}`);
+  if (!item || item.classList.contains('placed')) return;
+  item.classList.add('placed');
+  const placed = document.createElement('div');
+  placed.className = 'dnd-placed';
+  placed.dataset.id = dragId;
+  placed.dataset.zone = zoneId;
+  placed.textContent = item.textContent;
+  placed.title = 'Click to remove';
+  placed.onclick = function() {
+    if (placed.classList.contains('correct') || placed.classList.contains('wrong')) return;
+    item.classList.remove('placed');
+    placed.remove();
+  };
+  document.getElementById(`zone-items-${zoneId}`).appendChild(placed);
+  dragId = null;
+}
+
+function addTouchDND() {
+  // Simple touch: tap item then tap zone
+  let selected = null;
+  document.querySelectorAll('.dnd-item').forEach(el => {
+    el.addEventListener('click', function() {
+      if (el.classList.contains('placed')) return;
+      document.querySelectorAll('.dnd-item').forEach(e => e.style.border = '');
+      if (selected === el) { selected = null; return; }
+      selected = el;
+      el.style.border = '2px solid var(--accent)';
+    });
+  });
+  document.querySelectorAll('.dnd-zone').forEach(zone => {
+    zone.addEventListener('click', function() {
+      if (!selected) return;
+      const zoneId = zone.id.replace('zone-', '');
+      dragId = selected.dataset.id;
+      dropItem({ preventDefault: ()=>{} }, zoneId);
+      selected.style.border = '';
+      selected = null;
+    });
+  });
+}
+
+function checkDND() {
+  const placed = document.querySelectorAll('.dnd-placed');
+  let correct = 0, total = 0;
+  placed.forEach(p => {
+    const id = p.dataset.id;
+    const zone = p.dataset.zone;
+    const expected = currentGame.answers[id];
+    total++;
+    if (zone === expected) { p.classList.add('correct'); correct++; }
+    else { p.classList.add('wrong'); }
+  });
+  // Show what wasn't placed
+  const allIds = currentGame.items.map(i => i.id);
+  const placedIds = [...placed].map(p => p.dataset.id);
+  const missed = allIds.filter(id => !placedIds.includes(id));
+  
+  const pts = Math.round((correct / Math.max(1, currentGame.items.length)) * getPts() * 2);
+  zoneScore += pts; zoneTotal++; if (correct === currentGame.items.length) { zoneCorrect++; playCorrectSound(); } else { playWrongSound(); }
+  
+  const fb = document.getElementById('dnd-feedback');
+  fb.className = 'feedback-box show ' + (correct === total && total > 0 ? 'correct' : 'wrong');
+  fb.innerHTML = `<div class="feedback-title">${correct}/${currentGame.items.length} correct +${pts} pts</div>${missed.length > 0 ? `<br>Items not placed: ${missed.length}` : ''}`;
+  document.getElementById('game-score-display').textContent = `◆ ${zoneScore} pts`;
+  document.querySelectorAll('.dnd-item').forEach(el => { el.draggable = false; el.style.cursor = 'default'; });
+  document.getElementById('next-btn').classList.remove('hidden');
+  const checkBtn = document.getElementById('check-btn');
+  if (checkBtn) checkBtn.classList.add('hidden');
+}
+
+function renderCipher(game, container) {
+  let hintText = '';
+  if (game.showShift) hintText = `The shift is <strong>${game.shift}</strong>. Each letter moves ${game.shift} position(s) forward.`;
+  else if (game.showRange) hintText = 'The shift is between 1 and 5. Try the slider to test different values.';
+  else hintText = 'No hints at Expert level. Use the slider to brute-force the shift.';
+
+  container.innerHTML = `
+    <div class="zone-shell">${getSignaturePanelHtml()}
+      <div class="game-card">
+        <div class="game-type-badge">${game.label}</div>
+        <div class="game-question">Decrypt the intercepted message.</div>
+        <div class="game-sub">${game.context}</div>
+        <div class="cipher-text" id="cipher-display">${game.cipher}</div>
+        <div class="game-sub" style="margin-bottom:8px">💡 ${hintText}</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="mono text-muted" style="font-size:12px">Shift:</span>
+          <input type="range" class="cipher-slider" id="cipher-shift" min="1" max="25" value="1" oninput="updateCipherPreview(this.value)">
+          <span class="mono text-accent" id="shift-val">1</span>
+        </div>
+        <div class="cipher-preview" id="cipher-preview">Decrypted: —</div>
+        <div class="mt16">
+          <div class="game-sub" style="margin-bottom:8px">Or type the decrypted message directly:</div>
+          <input type="text" class="typing-input" id="cipher-answer" placeholder="Type the decrypted message..." autocomplete="off" onkeydown="if(event.key==='Enter')checkCipher()">
+        </div>
+        <div class="feedback-box" id="cipher-feedback"></div>
+      </div>
+    </div>
+    <div class="game-nav mt16">
+      <button class="btn-secondary" id="check-btn" onclick="checkCipher()">SUBMIT DECRYPTION</button>
+      <button class="btn-primary hidden" id="next-btn" onclick="nextGame()">NEXT →</button>
+    </div>
+  `;
+  updateCipherPreview(1);
+}
+
+function caesarDecrypt(text, shift) {
+  return text.split('').map(c => {
+    if (c >= 'A' && c <= 'Z') return String.fromCharCode(((c.charCodeAt(0) - 65 - shift + 26) % 26) + 65);
+    if (c >= 'a' && c <= 'z') return String.fromCharCode(((c.charCodeAt(0) - 97 - shift + 26) % 26) + 97);
+    return c;
+  }).join('');
+}
+
+function updateCipherPreview(val) {
+  document.getElementById('shift-val').textContent = val;
+  const decrypted = caesarDecrypt(currentGame.cipher, parseInt(val));
+  document.getElementById('cipher-preview').textContent = `Decrypted: ${decrypted}`;
+  document.getElementById('cipher-answer').value = decrypted;
+}
+
+function checkCipher() {
+  const val = document.getElementById('cipher-answer').value.trim().toUpperCase();
+  const correct = currentGame.plain.toUpperCase();
+  const isRight = val === correct;
+  const pts = isRight ? getPts() * 2 : 0;
+  if (isRight) { zoneScore += pts; zoneCorrect++; playCorrectSound(); } else { playWrongSound(); }
+  zoneTotal++;
+  const fb = document.getElementById('cipher-feedback');
+  fb.className = `feedback-box show ${isRight ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `<div class="feedback-title">${isRight ? '✓ DECRYPTED +' + pts + ' pts' : '✗ INCORRECT'}</div>${isRight ? `The message was: "${currentGame.plain}"` : `The correct decryption was: "${currentGame.plain}" (shift = ${currentGame.shift})`}`;
+  document.getElementById('game-score-display').textContent = `◆ ${zoneScore} pts`;
+  document.getElementById('next-btn').classList.remove('hidden');
+  const checkBtn = document.getElementById('check-btn');
+  if (checkBtn) checkBtn.classList.add('hidden');
+}
+
+function renderPhishing(game, container) {
+  const d = game.data;
+  const totalFlags = d.total_flags;
+
+  container.innerHTML = `
+    <div class="zone-shell">${getSignaturePanelHtml()}
+      <div class="game-card">
+        <div class="game-type-badge">${game.label}</div>
+        <div class="game-question">Spot the suspicious elements in this email.</div>
+        <div class="game-sub">Click on any part of the email that looks suspicious. Find all ${totalFlags} red flags.</div>
+        <div class="flag-counter" id="flag-counter">Flags found: 0 / ${totalFlags}</div>
+        <div class="email-container">
+          <div class="email-header">
+            <div class="email-field">FROM: <span class="suspicious" id="ph-from" onclick="flagEmail('ph-from', '${d.from_reason.replace(/'/g,"\'")}')">
+              ${d.from_display}</span></div>
+            <div class="email-field">SUBJECT: <span class="suspicious" id="ph-subj" onclick="flagEmail('ph-subj', '${d.subject_reason.replace(/'/g,"\'")}')">
+              ${d.subject}</span></div>
+          </div>
+          <div class="email-body" id="email-body">
+            ${buildEmailBody(d.body_parts)}
+          </div>
+        </div>
+        <div class="feedback-box" id="ph-feedback"></div>
+      </div>
+    </div>
+    <div class="game-nav mt16">
+      <button class="btn-secondary" id="check-btn" onclick="submitPhishing()">LOCK THREAT REPORT</button>
+      <button class="btn-primary hidden" id="next-btn" onclick="nextGame()">NEXT →</button>
+    </div>
+  `;
+}
+
+function buildEmailBody(parts) {
+  let html = '';
+  let idx = 0;
+  parts.forEach(p => {
+    if (p.suspicious) {
+      const reason = (p.reason || '').replace(/'/g, "\\'");
+      html += `<span class="suspicious" id="ph-body-${idx}" onclick="flagEmail('ph-body-${idx}','${reason}')">${p.text}</span>`;
+      idx++;
+    } else {
+      html += p.text.replace(/\n/g, '<br>');
+    }
+  });
+  return html;
+}
+
+let phishingFlags = new Set();
+function flagEmail(id, reason) {
+  const el = document.getElementById(id);
+  if (!el || el.classList.contains('flagged')) return;
+  el.classList.add('flagged');
+  phishingFlags.add(id);
+  const count = phishingFlags.size;
+  document.getElementById('flag-counter').textContent = `Flags found: ${count} / ${currentGame.data.total_flags}`;
+  // Show tooltip
+  const fb = document.getElementById('ph-feedback');
+  fb.className = 'feedback-box show correct';
+  fb.innerHTML = `<strong>⚠ Flag detected:</strong> ${reason}`;
+}
+
+function submitPhishing() {
+  const found = phishingFlags.size;
+  const total = currentGame.data.total_flags;
+  const pts = Math.round((found / total) * getPts() * 2);
+  zoneScore += pts; zoneTotal++;
+  if (found >= total - 1) zoneCorrect++;
+  const fb = document.getElementById('ph-feedback');
+  fb.className = `feedback-box show ${found >= total ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `<div class="feedback-title">${found >= total ? '✓ ALL FLAGS FOUND' : `Found ${found}/${total} flags`} +${pts} pts</div>
+    Key phishing indicators: fake domain name, urgency language, suspicious URL, requests for passwords.`;
+  (found === total) ? playCorrectSound() : playWrongSound();
+  document.getElementById('game-score-display').textContent = `◆ ${zoneScore} pts`;
+  document.getElementById('next-btn').classList.remove('hidden');
+  const checkBtn = document.getElementById('check-btn');
+  if (checkBtn) checkBtn.classList.add('hidden');
+}
+
+function renderScenario(game, container) {
+  const letters = ['A', 'B', 'C', 'D'];
+  container.innerHTML = `
+    <div class="zone-shell">${getSignaturePanelHtml()}
+      <div class="game-card">
+        <div class="game-type-badge">${game.label}</div>
+        <div class="game-question">${game.title}</div>
+        <div class="scenario-box">${game.story}</div>
+        ${getScenarioLensHtml()}
+        <div class="game-sub">${game.question}</div>
+        <div class="mc-options">
+          ${game.options.map((o, i) => `
+            <div class="mc-option" id="sc-opt-${i}" onclick="answerScenario(${i}, ${game.answer})">
+              <span class="mc-letter">${letters[i]}.</span><span>${o}</span>
+            </div>
+          `).join('')}
+        </div>
+        ${state.currentDiff !== 'core' ? `<div class="justify-box">
+          <label class="justify-label">OPTIONAL JUSTIFICATION — explain your reasoning for a bonus</label>
+          <textarea class="justify-textarea" id="scenario-justify" placeholder="Explain why your answer is strongest, or mention a counterargument..."></textarea>
+        </div>` : ''}
+        <div class="feedback-box" id="sc-feedback"></div>
+      </div>
+    </div>
+    <div class="game-nav" id="game-nav" style="display:none">
+      <button class="btn-primary" onclick="nextGame()">NEXT →</button>
+    </div>
+  `;
+}
+
+function answerScenario(chosen, correct) {
+  document.querySelectorAll('.mc-option').forEach(o => o.classList.add('disabled'));
+  const isRight = chosen === correct;
+  document.getElementById(`sc-opt-${chosen}`).classList.add(isRight ? 'correct' : 'wrong');
+  if (!isRight) document.getElementById(`sc-opt-${correct}`).classList.add('correct');
+  const basePts = isRight ? getPts() * 2 : 0;
+  const justification = document.getElementById('scenario-justify') ? document.getElementById('scenario-justify').value : '';
+  const bonusPts = isRight ? getScenarioBonus(state.currentDiff, justification) : 0;
+  const pts = basePts + bonusPts;
+  if (isRight) { zoneScore += pts; zoneCorrect++; playCorrectSound(); } else { playWrongSound(); }
+  zoneTotal++;
+  const fb = document.getElementById('sc-feedback');
+  fb.className = `feedback-box show ${isRight ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `<div class="feedback-title">${isRight ? '✓ CORRECT +' + pts + ' pts' : '✗ INCORRECT'}</div>${currentGame.explanation}${state.currentDiff !== 'core' ? `<br><br><strong>Best-answer reasoning:</strong> Strong answers justify the choice, recognise who is harmed, and explain why the other options are weaker.${bonusPts ? ` <span class="text-green">+${bonusPts} bonus for justification.</span>` : ''}` : ''}`;
+  document.getElementById('game-score-display').textContent = `◆ ${zoneScore} pts`;
+  document.getElementById('game-nav').style.display = 'flex';
+}
+
+function getPts() {
+  return state.currentDiff === 'core' ? 10 : state.currentDiff === 'challenge' ? 20 : 30;
+}
+
+// ════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════
+
+function showScreen(id) {
+  playUiSound();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${id}`).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startGame() {
+  const cs = document.getElementById('callsign-input').value.trim();
+  state.callsign = cs || 'AGENT';
+  state.difficulty = document.getElementById('diff-select').value;
+  state.currentDiff = state.difficulty;
+  document.getElementById('topbar').classList.add('visible');
+  updateTopbar();
+  showScreen('hub');
+  renderHub();
+}
+
+function updateTopbar() {
+  document.getElementById('tb-agent').textContent = `AGENT: ${state.callsign.toUpperCase()}`;
+  document.getElementById('tb-score').textContent = `◆ ${state.totalScore} pts`;
+}
+
+function goHub() {
+  showScreen('hub');
+  renderHub();
+}
+
+function renderHub() {
+  const grid = document.getElementById('zone-grid');
+  const zoneOrder = ['z1', 'z2', 'z3', 'z4', 'z5'];
+  const allDone = zoneOrder.every(id => state.zones[id] !== null);
+  
+  grid.innerHTML = zoneOrder.map(id => {
+    const z = ZONES[id];
+    const result = state.zones[id];
+    const stars = result ? getStars(result.pct) : 0;
+    const starStr = result ? '★'.repeat(stars) + '☆'.repeat(3-stars) : '☆☆☆';
+    const status = result ? 'done' : 'open';
+    const statusLabel = result ? 'CLEARED' : 'OPEN';
+    return `
+      <div class="zone-card ${z.cls}" onclick="openZone('${id}')">
+        <div class="zone-num">ZONE ${z.num} // ${z.badge.toUpperCase()}</div>
+        <div class="zone-name">${z.icon} ${z.name}</div>
+        <div class="zone-desc">${z.desc}</div>
+        <div class="zone-meta">
+          <div class="zone-stars">${starStr}</div>
+          <div class="zone-status ${status}">${statusLabel}</div>
+        </div>
+        <div class="zone-completion">
+          <div class="zone-completion-label">COMPLETION ${result ? result.pct : 0}%</div>
+          <div class="zone-completion-bar"><div class="zone-completion-fill" style="width:${result ? result.pct : 0}%"></div></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Boss card
+  const bossLocked = !allDone;
+  grid.innerHTML += `
+    <div class="boss-card ${bossLocked ? 'locked' : ''}" onclick="${bossLocked ? '' : 'openBoss()'}">
+      <div class="boss-card-inner">
+        <div>
+          <div class="boss-title">⚡ OPERATION PHANTOM ZERO</div>
+          <div class="boss-sub">Final Boss Mission — All sectors combined</div>
+          ${bossLocked ? `<div class="boss-lock-msg">🔒 Complete all 5 zones to unlock</div>` : '<div class="boss-lock-msg text-green">▶ AVAILABLE — Enter if you dare.</div>'}
+        </div>
+        <div style="font-size:48px">${bossLocked ? '🔒' : '⚡'}</div>
+      </div>
+    </div>
+  `;
+
+  // Rank
+  const done = zoneOrder.filter(id => state.zones[id] !== null).length;
+  const ranks = ['RECRUIT', 'ANALYST', 'ANALYST', 'SPECIALIST', 'SPECIALIST', 'SENIOR AGENT'];
+  const rank = allDone ? 'SENIOR AGENT' : ranks[done] || 'RECRUIT';
+  document.getElementById('hub-rank').textContent = `RANK: ${rank}`;
+  document.getElementById('hub-sub').textContent = `${5 - done} zone(s) remaining. Total score: ${state.totalScore} pts. Complete all 5 zones to unlock OPERATION PHANTOM ZERO.`;
+}
+
+function getStars(pct) {
+  if (pct >= 90) return 3;
+  if (pct >= 70) return 2;
+  return 1;
+}
+
+function openZone(zoneId) {
+  state.currentZone = zoneId;
+  const z = ZONES[zoneId];
+  document.getElementById('brief-tag').textContent = `ZONE ${z.num} // MISSION BRIEF`;
+  document.getElementById('brief-title').textContent = `${z.icon} ${z.name}`;
+  document.getElementById('brief-narrative').textContent = z.narrative;
+  // Set difficulty buttons
+  ['core','challenge','expert'].forEach(d => {
+    document.getElementById(`db-${d}`).classList.toggle('selected', d === state.currentDiff);
+  });
+  showScreen('briefing');
+}
+
+function selectDiff(d) {
+  state.currentDiff = d;
+  ['core','challenge','expert'].forEach(dd => {
+    document.getElementById(`db-${dd}`).classList.toggle('selected', dd === d);
+  });
+}
+
+function startZone() {
+  phishingFlags.clear();
+  zoneScore = 0; zoneCorrect = 0; zoneTotal = 0;
+  gameQueue = buildGames(state.currentZone, state.currentDiff);
+  gameIndex = 0;
+  document.getElementById('game-zone-tag').textContent = `ZONE ${ZONES[state.currentZone].num} // ${ZONES[state.currentZone].name.toUpperCase()}`;
+  showScreen('game');
+  advanceGame();
+}
+
+function advanceGame() {
+  if (gameIndex >= gameQueue.length) {
+    endZone();
+    return;
+  }
+  currentGame = gameQueue[gameIndex];
+  renderGame(currentGame, gameIndex, gameQueue.length);
+}
+
+function nextGame() {
+  gameIndex++;
+  phishingFlags.clear();
+  advanceGame();
+}
+
+function endZone() {
+  const pct = zoneTotal > 0 ? Math.round((zoneCorrect / zoneTotal) * 100) : 0;
+  const stars = getStars(pct);
+  // Save if better score
+  const prev = state.zones[state.currentZone];
+  if (!prev || zoneScore > prev.score) {
+    state.zones[state.currentZone] = { score: zoneScore, pct, stars, diff: state.currentDiff };
+  }
+  state.totalScore = Object.values(state.zones).reduce((s, z) => s + (z ? z.score : 0), 0);
+  updateTopbar();
+
+  const z = ZONES[state.currentZone];
+  document.getElementById('db-icon').textContent = z.icon;
+  document.getElementById('db-badge-name').textContent = z.badge.toUpperCase() + ' — BADGE UNLOCKED';
+  document.getElementById('db-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3-stars);
+  document.getElementById('db-score').textContent = zoneScore;
+  document.getElementById('db-perc').textContent = `${pct}% accuracy — ${stars === 3 ? 'Excellent' : stars === 2 ? 'Good' : 'Keep practising'} at ${state.currentDiff.toUpperCase()} level`;
+  document.getElementById('db-narrative').textContent = z.debriefOk;
+  showScreen('debrief');
+
+  // Check if all done
+  const allDone = ['z1','z2','z3','z4','z5'].every(id => state.zones[id] !== null);
+  if (allDone) setTimeout(()=>{ /* Could auto-show results, but let user navigate */ }, 500);
+}
+
+function replayZone() { openZone(state.currentZone); }
+
+// ════════════════════════════════════════════════════════
+//  BOSS MISSION
+// ════════════════════════════════════════════════════════
+
+const BOSS_STAGES = [
+  {
+    id: 'legal', label: 'STAGE 1: LEGAL TRIAGE',
+    game: { type: 'mc', label: 'LEGAL ANALYSIS',
+      question: 'NovaTrust Bank has suffered a breach: customer names, addresses, and account numbers were exposed. PHANTOM accessed the database remotely without authorisation. Which TWO legal frameworks are most directly relevant to NovaTrust\'s legal obligations?',
+      options: ['Copyright Act and Employment Act', 'PDPA (data breach notification) and CCA (criminal hacking offence)', 'CCA and Copyright Act', 'PDPA and Employment Act'],
+      answer: 1,
+      explanation: 'The CCA applies because PHANTOM accessed the system without authorisation (a criminal offence). The PDPA obliges NovaTrust to notify the PDPC and affected customers — personal data has been compromised. Both frameworks create obligations here.' }
+  },
+  {
+    id: 'hacker', label: 'STAGE 2: THREAT ATTRIBUTION',
+    game: { type: 'scenario', label: 'THREAT ANALYSIS',
+      title: 'Threat Attribution',
+      story: 'Evidence: PHANTOM used sophisticated custom malware (not a public script). The attack appears coordinated and targets financial infrastructure specifically. One intercepted message mentions "the client\'s payment." However, one operative was seen reporting another vulnerability to a separate company\'s bug bounty programme last year.',
+      question: 'What is the most accurate classification of this threat actor?',
+      options: [
+        'Script Kiddie — uses simple tools without deep knowledge',
+        'Hacktivist — politically motivated attack on financial system',
+        'Black Hat / Financially-motivated criminal — sophisticated, hired, targeting financial gain',
+        'White Hat — they also do bug bounty, so intent is good',
+      ],
+      answer: 2,
+      explanation: 'The custom malware, coordination, and "client payment" all point to a financially-motivated criminal organisation (black hat). Past bug bounty participation doesn\'t change the classification — this is a deliberate for-profit attack. White hat work requires authorisation; this attack had none.' }
+  },
+  {
+    id: 'cipher', label: 'STAGE 3: DECRYPT THE PAYLOAD',
+    game: { type: 'cipher', label: 'DECRYPTION', cipher: 'GDWD LV SRZHU', shift: 3, plain: 'DATA IS POWER', context: 'PHANTOM\'s operative left this encoded message. Decrypt it.', showShift: false, showRange: false }
+  },
+  {
+    id: 'attack', label: 'STAGE 4: NEUTRALISE THE ATTACK',
+    game: { type: 'mc', label: 'ATTACK RESPONSE',
+      question: 'NovaTrust\'s security team receives three simultaneous alerts: (1) staff email accounts receiving fake IT helpdesk messages, (2) the login form returning data for any username when " OR 1=1-- is entered, (3) the public website is receiving 10 million requests/second from 50,000 IPs. What is the CORRECT priority order?',
+      options: [
+        'Fix the website (3), then email (1), then login (2)',
+        'Patch SQL injection (2) first — it gives direct database access, then block the DDoS (3), then train staff on phishing (1)',
+        'All three are equal priority — fix simultaneously',
+        'Email phishing (1) — human element is always the biggest threat',
+      ],
+      answer: 1,
+      explanation: 'SQL injection (2) is the highest priority — it provides direct, real-time access to the database. The DDoS (3) disrupts service but doesn\'t expose data. Phishing (1) requires user action to succeed and can be mitigated immediately via a warning email. Fixing the SQL vulnerability stops ongoing data exposure first.' }
+  },
+  {
+    id: 'ethics', label: 'STAGE 5: THE ETHICS HEARING',
+    game: { type: 'scenario', label: 'ETHICAL DECISION',
+      title: 'Disclosure or Silence?',
+      story: 'The breach is contained. 50,000 customers had their data exposed. If NovaTrust discloses publicly, customers can protect themselves but share prices will fall 30% and competitors will exploit the news. If they stay silent, they can quietly fix the issue — but customers remain at risk for weeks and regulators may fine them heavily later.',
+      question: 'What is the most ethically AND legally defensible course of action?',
+      options: [
+        'Stay silent — protecting the company protects jobs and the economy',
+        'Disclose only to regulators — not customers',
+        'Disclose immediately to both regulators and affected customers, as required by PDPA, even at commercial cost',
+        'Disclose after the share price recovers — honesty is important but timing matters',
+      ],
+      answer: 2,
+      explanation: 'Under PDPA, data breach notification is a legal obligation — not optional. Ethically, customers have a right to know their data has been compromised so they can protect themselves (change passwords, monitor accounts). Commercial interests cannot override legal obligations or the duty of care to data subjects.' }
+  },
+];
+
+let bossIndex = 0;
+let bossScore = 0;
+let bossCorrect = 0;
+
+function openBoss() {
+  bossIndex = 0; bossScore = 0; bossCorrect = 0;
+  phishingFlags.clear();
+  state.currentDiff = 'challenge';
+  showScreen('game');
+  document.getElementById('game-zone-tag').textContent = '⚡ OPERATION PHANTOM ZERO';
+  renderBossStage();
+}
+
+function renderBossStage() {
+  if (bossIndex >= BOSS_STAGES.length) {
+    endBoss();
+    return;
+  }
+  const stage = BOSS_STAGES[bossIndex];
+  currentGame = stage.game;
+  const content = document.getElementById('game-content');
+  
+  // Boss progress pips
+  const pipsHtml = BOSS_STAGES.map((s, i) => `<div class="boss-pip ${i < bossIndex ? 'done' : i === bossIndex ? 'active' : ''}"></div>`).join('');
+
+  // Render stage header + game
+  const gameHtml = getBossGameHtml(stage.game);
+  content.innerHTML = `
+    <div class="game-card" style="border-color:var(--accent2)">
+      <div class="boss-stage-header">${stage.label}</div>
+      <div class="boss-progress">${pipsHtml}</div>
+      ${gameHtml}
+    </div>
+    <div class="game-nav" id="game-nav" style="display:none">
+      <button class="btn-primary" onclick="nextBossStage()">NEXT STAGE →</button>
+    </div>
+  `;
+  document.getElementById('progress-fill').style.width = `${(bossIndex / BOSS_STAGES.length) * 100}%`;
+  document.getElementById('game-score-display').textContent = `◆ ${bossScore} pts`;
+
+  // Attach event handlers based on type
+  if (stage.game.type === 'mc' || stage.game.type === 'scenario') {
+    document.querySelectorAll('.mc-option').forEach((el, i) => {
+      el.onclick = () => answerBossMC(i, stage.game.answer);
+    });
+  } else if (stage.game.type === 'cipher') {
+    const slider = document.getElementById('cipher-shift');
+    const submitBtn = document.getElementById('cipher-submit');
+    const answerInput = document.getElementById('cipher-answer');
+    if (slider) {
+      slider.oninput = () => updateCipherPreview(slider.value);
+      updateCipherPreview(slider.value);
+    }
+    if (submitBtn) submitBtn.onclick = checkBossCipher;
+    if (answerInput) {
+      answerInput.onkeydown = (event) => {
+        if (event.key === 'Enter') checkBossCipher();
+      };
+    }
+  }
+}
+
+function getBossGameHtml(game) {
+  const letters = ['A','B','C','D'];
+  if (game.type === 'mc' || game.type === 'scenario') {
+    const storyHtml = game.story ? `<div class="scenario-box">${game.story}</div>` : '';
+    return `
+      ${game.title ? `<div class="game-question">${game.title}</div>` : ''}
+      ${storyHtml}
+      <div class="game-question" style="margin-top:12px">${game.question}</div>
+      <div class="mc-options" style="margin-top:16px">
+        ${game.options.map((o,i) => `<div class="mc-option" id="boss-opt-${i}"><span class="mc-letter">${letters[i]}.</span><span>${o}</span></div>`).join('')}
+      </div>
+      <div class="feedback-box" id="boss-feedback"></div>
+    `;
+  } else if (game.type === 'cipher') {
+    return `
+      <div class="game-question">Decrypt the intercepted message.</div>
+      <div class="game-sub">${game.context}</div>
+      <div class="cipher-text">${game.cipher}</div>
+      <div class="game-sub" style="margin-bottom:8px">💡 No hints at Boss level. Use the slider to brute-force the shift.</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <span class="mono text-muted" style="font-size:12px">Shift:</span>
+        <input type="range" class="cipher-slider" id="cipher-shift" min="1" max="25" value="1">
+        <span class="mono text-accent" id="shift-val">1</span>
+      </div>
+      <div class="cipher-preview" id="cipher-preview">Decrypted: —</div>
+      <div class="mt16">
+        <input type="text" class="typing-input" id="cipher-answer" placeholder="Type the decrypted message...">
+      </div>
+      <div class="feedback-box" id="boss-feedback"></div>
+      <div class="mt16"><button class="btn-secondary" id="cipher-submit">SUBMIT DECRYPTION</button></div>
+    `;
+  }
+  return '';
+}
+
+function answerBossMC(chosen, correct) {
+  document.querySelectorAll('.mc-option').forEach(o => o.classList.add('disabled'));
+  const isRight = chosen === correct;
+  document.getElementById(`boss-opt-${chosen}`).classList.add(isRight ? 'correct' : 'wrong');
+  if (!isRight) document.getElementById(`boss-opt-${correct}`).classList.add('correct');
+  if (isRight) { bossScore += 40; bossCorrect++; playCorrectSound(); } else { playWrongSound(); }
+  const fb = document.getElementById('boss-feedback');
+  fb.className = `feedback-box show ${isRight ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `<div class="feedback-title">${isRight ? '✓ CORRECT' : '✗ INCORRECT'}</div>${currentGame.explanation}`;
+  document.getElementById('game-score-display').textContent = `◆ ${bossScore} pts`;
+  document.getElementById('game-nav').style.display = 'flex';
+}
+
+function checkBossCipher() {
+  const val = document.getElementById('cipher-answer').value.trim().toUpperCase();
+  const correct = currentGame.plain.toUpperCase();
+  const isRight = val === correct;
+  if (isRight) { bossScore += 60; bossCorrect++; playCorrectSound(); } else { playWrongSound(); }
+  const fb = document.getElementById('boss-feedback');
+  fb.className = `feedback-box show ${isRight ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `<div class="feedback-title">${isRight ? '✓ DECRYPTED' : '✗ INCORRECT'}</div>${isRight ? `The message: "${currentGame.plain}"` : `Correct: "${currentGame.plain}" (shift = ${currentGame.shift})`}`;
+  document.getElementById('game-score-display').textContent = `◆ ${bossScore} pts`;
+  document.getElementById('game-nav').style.display = 'flex';
+}
+
+function nextBossStage() { bossIndex++; phishingFlags.clear(); renderBossStage(); }
+
+function endBoss() {
+  const pct = Math.round((bossCorrect / BOSS_STAGES.length) * 100);
+  pendingBossPct = pct;
+  pendingBossScore = bossScore;
+  state.bossScore = Math.max(state.bossScore || 0, bossScore);
+  state.totalScore = Object.values(state.zones).reduce((s, z) => s + (z ? z.score : 0), 0) + (state.bossScore || 0);
+  updateTopbar();
+  showCertificate(pct);
+}
+
+function showCertificate(pct) {
+  const finalRank = pct >= 80 ? 'CIPHER ELITE' : pct >= 60 ? 'SENIOR AGENT' : 'FIELD ANALYST';
+  document.getElementById('cert-name').textContent = state.callsign.toUpperCase();
+  document.getElementById('cert-rank').textContent = finalRank;
+  document.getElementById('cert-score').textContent = `FINAL SCORE: ${state.totalScore} pts · BOSS ACCURACY: ${pct}%`;
+  document.getElementById('cert-line').textContent = `${state.callsign} has successfully completed all five training sectors and neutralised OPERATION PHANTOM ZERO through secure judgement, cyber defence, and evidence-based decision making.`;
+  document.getElementById('cert-date').textContent = new Date().toLocaleDateString();
+  showScreen('certificate');
+}
+
+function proceedFromCertificate() {
+  showResults(true, pendingBossScore, pendingBossPct);
+}
+
+// ════════════════════════════════════════════════════════
+//  RESULTS
+// ════════════════════════════════════════════════════════
+
+function showResults(isBoss, extraScore, bossPct) {
+  const zoneOrder = ['z1','z2','z3','z4','z5'];
+  const allDone = zoneOrder.every(id => state.zones[id] !== null);
+  
+  let rank = 'SENIOR AGENT';
+  if (isBoss) rank = bossPct >= 80 ? 'CIPHER ELITE ⚡' : 'SENIOR AGENT';
+  
+  document.getElementById('results-rank').textContent = rank;
+  document.querySelector('#screen-results .results-title').textContent = isBoss ? 'FINAL MISSION RESULTS' : 'MISSION COMPLETE';
+  document.getElementById('results-total').textContent = `${state.totalScore} pts`;
+
+  const insights = buildResultsInsights();
+  const summary = document.getElementById('results-summary');
+  summary.innerHTML = `
+    <div class="results-summary-card">
+      <div class="results-summary-title">STRENGTHS</div>
+      <div class="results-summary-text">${insights.strengths}</div>
+    </div>
+    <div class="results-summary-card">
+      <div class="results-summary-title">AREAS TO IMPROVE</div>
+      <div class="results-summary-text">${insights.improve}</div>
+    </div>
+  `;
+
+  // Badges
+  const badges = document.getElementById('results-badges');
+  const earnedBadges = [];
+  zoneOrder.forEach(id => {
+    const z = ZONES[id];
+    if (state.zones[id]) earnedBadges.push({ icon: z.icon, label: z.badge.toUpperCase() });
+  });
+  if (state.zones.z4 && state.zones.z4.pct >= 90) earnedBadges.push({ icon: '🎣', label: 'PHISHING DETECTIVE' });
+  if (state.zones.z3 && state.zones.z3.pct >= 90) earnedBadges.push({ icon: '🧩', label: 'CIPHER CRACKER' });
+  if (isBoss) earnedBadges.push({ icon: '⚡', label: 'CIPHER ELITE' });
+  badges.innerHTML = earnedBadges.map(b => `<div class="badge-item"><div class="badge-emoji">${b.icon}</div><div class="badge-label">${b.label}</div></div>`).join('');
+
+  // Zone scores
+  const grid = document.getElementById('results-grid');
+  grid.innerHTML = zoneOrder.map(id => {
+    const z = ZONES[id];
+    const result = state.zones[id];
+    const stars = result ? '★'.repeat(result.stars) + '☆'.repeat(3-result.stars) : '—';
+    return `<div class="result-zone-card">
+      <div class="result-zone-name">${z.icon} ${z.name}</div>
+      <div class="result-zone-score">${result ? result.score + ' pts' : 'Not completed'}</div>
+      <div class="result-zone-stars">${stars}</div>
+      <div class="mono text-muted mt8" style="font-size:11px">${result ? `${result.pct}% completion accuracy • ${result.diff.toUpperCase()}` : '—'}</div>
+    </div>`;
+  }).join('');
+
+  showScreen('results');
+}
+
+function resetGame() {
+  state = { callsign: 'AGENT', difficulty: 'challenge', totalScore: 0, zones: {z1:null,z2:null,z3:null,z4:null,z5:null}, currentZone: null, currentDiff: 'challenge', sessionScore: 0, bossScore: 0 };
+  pendingBossPct = 0;
+  pendingBossScore = 0;
+  const sg = document.getElementById('screen-game');
+  if (sg) sg.classList.remove('zone-theme-z1','zone-theme-z2','zone-theme-z3','zone-theme-z4','zone-theme-z5');
+  document.getElementById('topbar').classList.remove('visible');
+  showScreen('landing');
+}
+
+// ════════════════════════════════════════════════════════
+//  BOOT SEQUENCE
+// ════════════════════════════════════════════════════════
+window.onload = function() {
+  const lines = ['bl1','bl2','bl3','bl4','bl5'];
+  lines.forEach((id, i) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('show');
+    }, 300 + i * 400);
+  });
+  setTimeout(() => {
+    const logo = document.getElementById('boot-logo');
+    if (logo) logo.classList.add('show');
+  }, 2400);
+  setTimeout(() => {
+    const sub = document.getElementById('boot-sub');
+    if (sub) sub.classList.add('show');
+  }, 3000);
+};
+</script>
+</body>
+</html>
